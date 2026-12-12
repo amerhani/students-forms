@@ -116,6 +116,23 @@ main{overflow:auto;padding:18px}
 #lb .vw{flex:1;overflow:hidden;position:relative;touch-action:none;cursor:grab}
 #lb .vw.drag{cursor:grabbing}
 #lb .vw img{position:absolute;left:50%;top:50%;max-width:none;transform-origin:center;user-select:none;-webkit-user-drag:none}
+.ctl button.on{background:#0b5c8a;color:#fff;border-color:#0b5c8a}
+#cr{position:fixed;inset:0;background:#0b0f14;z-index:21;display:none;flex-direction:column;color:#fff}
+#cr.on{display:flex}
+#cr .lt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#141b23}
+#cr .lt b{flex:1 1 auto;font-size:16px}
+#cr .lt button{background:#22303d;border:1px solid #33475a;color:#fff;min-height:42px}
+#cr .lt button.pri{background:#0e8a5f;border-color:#0e8a5f}
+#cr .lt label{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700}
+#cr .lt label input{width:auto;min-height:0}
+#cr .hint{font-size:13px;color:#9fb3c6;padding:6px 14px;background:#141b23;border-top:1px solid #22303d}
+#crV{flex:1;position:relative;overflow:hidden;display:grid;place-items:center;touch-action:none}
+#crW{position:relative}
+#crC{display:block}
+#crS{position:absolute;border:2px solid #38bdf8;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move}
+#crS i{position:absolute;width:22px;height:22px;background:#38bdf8;border:2px solid #fff;border-radius:50%;margin:-11px 0 0 -11px}
+#crS i[data-h=nw]{left:0;top:0;cursor:nwse-resize}#crS i[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
+#crS i[data-h=sw]{left:0;top:100%;cursor:nesw-resize}#crS i[data-h=se]{left:100%;top:100%;cursor:nwse-resize}
 
 @media (max-width:820px){
   .app{grid-template-columns:1fr;flex:none}
@@ -215,6 +232,19 @@ main{overflow:auto;padding:18px}
   <div class="vw" id="lbV"><img id="lbI" alt=""></div>
 </div>
 
+<div id="cr">
+  <div class="lt">
+    <b id="crT">قص الصورة</b>
+    <label><input type="checkbox" id="crR" checked> بنسبة البطاقة</label>
+    <button id="crRot" type="button">تدوير ↻</button>
+    <button id="crAll" type="button">كل الصورة</button>
+    <button id="crDel" type="button">إزالة القص</button>
+    <button id="crOk" type="button" class="pri">حفظ ✓</button>
+    <button id="crX" type="button">إلغاء ✕</button>
+  </div>
+  <div class="hint" id="crH">اسحب على الصورة لتحديد البطاقة، ثم عدّل الزوايا. الجزء المحدد فقط سيظهر بحجم المربع عند الطباعة.</div>
+  <div id="crV"><div id="crW"><canvas id="crC"></canvas><div id="crS" hidden><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>
+</div>
 <div id="toast"></div>
 <div id="printArea"></div>
 
@@ -382,10 +412,10 @@ function fieldsHTML(s, keys) {
   return `<div class="fs">${items.map((k, i) =>
     `<div class="${wide[i] ? 'f w' : 'f'}"><div class="l">${esc(fl(k))}</div><div class="v">${esc(fv(s, k)) || '—'}</div></div>`).join('')}</div>`;
 }
-const CTL = '<div class="ctl"><button type="button" data-a="in" title="تكبير">+</button><button type="button" data-a="out" title="تصغير">−</button><button type="button" data-a="rot" title="تدوير">↻</button><button type="button" data-a="reset" title="إرجاع">⟲</button></div>';
+const CTL = '<div class="ctl"><button type="button" data-a="in" title="تكبير">+</button><button type="button" data-a="out" title="تصغير">−</button><button type="button" data-a="rot" title="تدوير">↻</button><button type="button" data-a="reset" title="إرجاع">⟲</button><button type="button" data-a="crop" title="قص البطاقة">✂ قص</button></div>';
 function card(s, j, label) {
   const k = j != null ? adjKey(s, j) : '';
-  return `<div class="cd"${k ? ` data-k="${esc(k)}"` : ''}>${j != null && String(s.v[j] ?? '').trim() ? CTL : ''}<span>${esc(label)}</span>${img(j != null ? String(s.v[j] ?? '').trim() : '', 'cb', k)}</div>`;
+  return `<div class="cd"${k ? ` data-k="${esc(k)}"` : ''}>${j != null && String(s.v[j] ?? '').trim() ? (CROP[k] ? CTL.replace('data-a="crop"', 'data-a="crop" class="on"') : CTL) : ''}<span>${esc(label)}</span>${img(j != null ? String(s.v[j] ?? '').trim() : '', 'cb', k)}</div>`;
 }
 const hasV = (s, j) => j != null && String(s.v[j] ?? '').trim() !== '';
 const hasExtra = s => (R.extraImg || []).some(j => hasV(s, j));
@@ -444,7 +474,7 @@ function pump() {
     RUN('getImage', j.id).then(j.res, e => { cache.delete(j.id); j.rej(e); }).finally(() => { active--; pump(); });
   }
 }
-const loadImg = im => fetchImg(im.dataset.id).then(src => {
+const loadImg = im => srcFor(im).then(src => {
   im.src = src; im.hidden = false; im.previousElementSibling?.remove();
   return (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => fitAdj(im));
 }).catch(() => { const s = im.previousElementSibling; if (s) { s.textContent = 'تعذّر تحميل الصورة'; s.classList.remove('ld'); } });
@@ -499,6 +529,7 @@ $('prev').addEventListener('click', e => {
   const b = e.target.closest('.ctl button'); if (!b) return;
   e.stopPropagation();
   const cd = b.closest('.cd');
+  if (b.dataset.a === 'crop') { const im = cd.querySelector('.cb img'); if (im && im.dataset.id) openCrop(cd.dataset.k, im.dataset.id, cd.querySelector('span')?.textContent); return; }
   setAdj(cd, a => {
     if (b.dataset.a === 'in') a.s *= 1.25;
     else if (b.dataset.a === 'out') a.s /= 1.25;
@@ -556,6 +587,117 @@ $('lbV').addEventListener('dblclick', e => lbZoom(LB.s < 1 ? 2.5 : 1 / 2.5, e.cl
   v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up);
 }
 
+let CROP = {}; try { CROP = JSON.parse(localStorage.getItem('imgcrop') || '{}'); } catch (e) {}
+const cropCache = new Map();
+function hiImg(id) {
+  if (!hiCache.has(id)) hiCache.set(id, RUN('getImage', id, 4000).catch(e => { hiCache.delete(id); throw e; }));
+  return hiCache.get(id);
+}
+function rotDraw(g, im, r) {
+  const w = im.naturalWidth, h = im.naturalHeight, rot = r % 180 !== 0, W = rot ? h : w, H = rot ? w : h;
+  g.translate(W / 2, H / 2); g.rotate(r * Math.PI / 180); g.drawImage(im, -w / 2, -h / 2);
+  return [W, H];
+}
+function cropped(src, c) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      const rot = c.r % 180 !== 0, W = rot ? im.naturalHeight : im.naturalWidth, H = rot ? im.naturalWidth : im.naturalHeight;
+      const sx = c.x * W, sy = c.y * H, sw = Math.max(1, c.w * W), sh = Math.max(1, c.h * H), sc = Math.min(1, 2400 / Math.max(sw, sh));
+      const cv = document.createElement('canvas'); cv.width = Math.round(sw * sc); cv.height = Math.round(sh * sc);
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+      g.scale(sc, sc); g.translate(-sx, -sy); rotDraw(g, im, c.r || 0);
+      res(cv.toDataURL('image/jpeg', 0.92));
+    };
+    im.onerror = () => res(src); im.src = src;
+  });
+}
+function srcFor(im) {
+  const k = im.closest('.cd')?.dataset.k, c = k && CROP[k];
+  if (!c) return fetchImg(im.dataset.id);
+  const ck = k + '|' + JSON.stringify(c);
+  if (!cropCache.has(ck)) cropCache.set(ck, hiImg(im.dataset.id).catch(() => fetchImg(im.dataset.id)).then(s => cropped(s, c)).catch(e => { cropCache.delete(ck); throw e; }));
+  return cropCache.get(ck);
+}
+const CR = { k: '', id: '', r: 0, sel: null, im: null, f: 1, W: 0, H: 0 };
+const CARD = 85.6 / 54;
+function crDraw() {
+  const im = CR.im; if (!im) return;
+  const v = $('crV'), rot = CR.r % 180 !== 0, W = rot ? im.naturalHeight : im.naturalWidth, H = rot ? im.naturalWidth : im.naturalHeight;
+  CR.W = W; CR.H = H; CR.f = Math.min((v.clientWidth - 30) / W, (v.clientHeight - 30) / H);
+  const c = $('crC'); c.width = Math.round(W * CR.f); c.height = Math.round(H * CR.f);
+  const g = c.getContext('2d'); g.scale(CR.f, CR.f); rotDraw(g, im, CR.r);
+  crSel();
+}
+function crSel() {
+  const s = CR.sel, el = $('crS'), c = $('crC');
+  el.hidden = !s; if (!s) return;
+  el.style.left = s.x * c.width + 'px'; el.style.top = s.y * c.height + 'px';
+  el.style.width = s.w * c.width + 'px'; el.style.height = s.h * c.height + 'px';
+}
+function openCrop(k, id, label) {
+  const c = CROP[k];
+  Object.assign(CR, { k, id, r: c ? c.r || 0 : 0, sel: c ? { x: c.x, y: c.y, w: c.w, h: c.h } : null, im: null });
+  $('crT').textContent = 'قص: ' + (label || 'الصورة');
+  $('crH').textContent = 'جارِ تحميل الصورة بالدقة العالية…';
+  $('crC').width = 0; $('crS').hidden = true;
+  $('cr').classList.add('on');
+  hiImg(id).catch(() => fetchImg(id)).then(src => {
+    if (CR.id !== id) return;
+    const im = new Image(); im.onload = () => { CR.im = im; $('crH').textContent = 'اسحب على الصورة لتحديد البطاقة، ثم عدّل الزوايا. الجزء المحدد فقط سيظهر بحجم المربع عند الطباعة.'; crDraw(); }; im.src = src;
+  }).catch(() => { $('crH').textContent = 'تعذّر تحميل الصورة'; });
+}
+function closeCrop() { $('cr').classList.remove('on'); CR.id = ''; CR.im = null; }
+function crApply(msg) {
+  try { localStorage.setItem('imgcrop', JSON.stringify(CROP)); localStorage.setItem('imgadj', JSON.stringify(ADJ)); } catch (e) {}
+  closeCrop(); if (cur >= 0) select(cur); toast(msg);
+}
+$('crX').onclick = closeCrop;
+$('crRot').onclick = () => { CR.r = (CR.r + 90) % 360; CR.sel = null; crDraw(); };
+$('crAll').onclick = () => { CR.sel = { x: 0, y: 0, w: 1, h: 1 }; crSel(); };
+$('crDel').onclick = () => { delete CROP[CR.k]; crApply('تمت إزالة القص'); };
+$('crOk').onclick = () => {
+  const s = CR.sel;
+  if (!s || s.w < 0.02 || s.h < 0.02) { if (!CR.r) return toast('حدّد البطاقة بالسحب على الصورة أولاً'); }
+  CROP[CR.k] = Object.assign({ r: CR.r }, s && s.w >= 0.02 && s.h >= 0.02 ? { x: +s.x.toFixed(4), y: +s.y.toFixed(4), w: +s.w.toFixed(4), h: +s.h.toFixed(4) } : { x: 0, y: 0, w: 1, h: 1 });
+  delete ADJ[CR.k];
+  crApply('تم حفظ القص');
+};
+window.addEventListener('resize', () => { if ($('cr').classList.contains('on')) crDraw(); });
+{
+  let d = null;
+  const c = $('crC'), V = $('crV');
+  const pt = e => { const b = c.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), y: Math.min(1, Math.max(0, (e.clientY - b.top) / b.height)) }; };
+  const ratio = () => $('crR').checked ? (CARD * CR.H / CR.W) : 0; // w/h in normalized units
+  V.addEventListener('pointerdown', e => {
+    if (!CR.im) return;
+    V.setPointerCapture(e.pointerId);
+    const p = pt(e), h = e.target.dataset && e.target.dataset.h;
+    if (h && CR.sel) { const s = CR.sel; d = { mode: 'h', ax: h[1] === 'w' ? s.x + s.w : s.x, ay: h[0] === 'n' ? s.y + s.h : s.y }; }
+    else if (CR.sel && e.target === $('crS')) d = { mode: 'm', p0: p, s0: Object.assign({}, CR.sel) };
+    else d = { mode: 'h', ax: p.x, ay: p.y };
+    e.preventDefault();
+  });
+  V.addEventListener('pointermove', e => {
+    if (!d) return;
+    const p = pt(e);
+    if (d.mode === 'm') {
+      const s = d.s0; CR.sel = { x: Math.min(1 - s.w, Math.max(0, s.x + p.x - d.p0.x)), y: Math.min(1 - s.h, Math.max(0, s.y + p.y - d.p0.y)), w: s.w, h: s.h };
+    } else {
+      let w = Math.abs(p.x - d.ax), h = Math.abs(p.y - d.ay); const k = ratio();
+      if (k) { if (w / h > k) w = h * k; else h = w / k; }
+      const sx = p.x < d.ax ? -1 : 1, sy = p.y < d.ay ? -1 : 1;
+      let x = sx < 0 ? d.ax - w : d.ax, y = sy < 0 ? d.ay - h : d.ay;
+      if (x < 0) { w += x; x = 0; if (k) h = w / k; } if (y < 0) { h += y; y = 0; if (k) w = h * k; }
+      if (x + w > 1) { w = 1 - x; if (k) h = w / k; } if (y + h > 1) { h = 1 - y; if (k) w = h * k; }
+      if (sy < 0) y = d.ay - h; if (sx < 0) x = d.ax - w;
+      CR.sel = { x, y, w, h };
+    }
+    crSel();
+  });
+  const up = () => { d = null; };
+  V.addEventListener('pointerup', up); V.addEventListener('pointercancel', up);
+}
 async function printList(list) {
   if (!list.length) return toast('لا يوجد طلاب للطباعة');
   const pa = $('printArea');
@@ -619,6 +761,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'r' || e.key === 'R') $('lbRot').click();
     return;
   }
+  if ($('cr').classList.contains('on')) { if (e.key === 'Escape') closeCrop(); return; }
   if (e.target.matches('input,select') || document.querySelector('.ov.on')) return;
   if (e.key === 'ArrowDown') { e.preventDefault(); $('bNext').click(); }
   if (e.key === 'ArrowUp') { e.preventDefault(); $('bPrev').click(); }
