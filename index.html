@@ -186,7 +186,7 @@ main{overflow:auto;padding:18px}
 </div>
 
 <div class="ov" id="ovPin" style="z-index:30"><form class="dlg" id="fmPin" autocomplete="off"><h3 id="pT">الدخول</h3><p class="count" id="pD" style="margin:0"></p><label id="pL0">الرمز الحالي<input id="p0" type="password"></label><label id="pL1"><span id="pL1t">الرمز</span><input id="p1" type="password"></label><label id="pL2">تأكيد الرمز<input id="p2" type="password"></label><div id="pE" style="color:#c2410c;font-weight:700;font-size:14px"></div><div class="act"><button class="pri" type="submit" id="pB">دخول</button><button type="button" id="pX">إلغاء</button></div></form></div>
-<div class="ov" id="ovSrc"><form class="dlg" id="fmSrc"><h3>إضافة قائمة جديدة</h3><label>اسم القائمة<input id="srcN" placeholder="مثال: الثالث متوسط"></label><label>رابط Google Sheet<input id="srcU" dir="ltr" placeholder="https://docs.google.com/spreadsheets/d/..."></label><p class="count" style="margin:0">يجب أن يكون الجدول في حساب bbasqaat@gmail.com أو مشاركاً معه. كل قائمة تبقى منفصلة عن الأخرى.</p><div id="srcE" style="color:#c2410c;font-weight:700;font-size:14px"></div><div class="act"><button class="pri" type="submit" id="srcB">إضافة</button><button type="button" id="srcX">إلغاء</button></div></form></div>
+<div class="ov" id="ovSrc"><form class="dlg" id="fmSrc"><h3>إضافة قائمة جديدة</h3><label>نوع القائمة<select id="srcT"><option value="students">طلاب</option><option value="staff">موظفون ومدرسون</option></select></label><label>اسم القائمة<input id="srcN" placeholder="مثال: الثالث متوسط"></label><label>رابط Google Sheet<input id="srcU" dir="ltr" placeholder="https://docs.google.com/spreadsheets/d/..."></label><p class="count" style="margin:0">يجب أن يكون الجدول في حساب bbasqaat@gmail.com أو مشاركاً معه. كل قائمة تبقى منفصلة عن الأخرى.</p><div id="srcE" style="color:#c2410c;font-weight:700;font-size:14px"></div><div class="act"><button class="pri" type="submit" id="srcB">إضافة</button><button type="button" id="srcX">إلغاء</button></div></form></div>
 <div id="lb">
   <div class="lt">
     <b id="lbT">الصورة</b>
@@ -214,7 +214,7 @@ const toast = (m, t = 3500) => { const e = $('toast'); e.textContent = m; e.styl
 
 let H = [], S = [], view = [], cur = -1, R = {}, cfg = {title:'استمارة معلومات الطالب'};
 
-const ROLES = [
+const ROLES_ST = [
   ['front', /وجه/], ['back', /ظهر/], ['photo', /صوره (ال)?طالب|صوره شخصيه|الصوره الشخصيه/],
   ['cardNo', /رقم البطاقه|رقم الهويه/], ['hasCard', /الوطنيه|الموحده/],
   ['mGrand', /جد ?(ل|ال)ام/], ['mFather', /اب ?(ل|ال)ام/], ['mother', /اسم ?(ل|ال)ام|^الام$/],
@@ -227,17 +227,36 @@ const ROLES = [
   ['address', /عنوان|السكن/], ['landmark', /نقطه داله|اقرب نقطه/], ['phone', /هاتف|موبايل|جوال/]
 ];
 const LABEL = {full:'الاسم الكامل', motherFull:'اسم الأم الثلاثي'};
-const SECTIONS = [
+const SECTIONS_ST = [
   ['معلومات الطالب', ['stage','section','birth','place','motherFull']],
   ['البطاقة الوطنية الموحدة', ['hasCard','cardNo','record','sheetNo']],
   ['الحالة الاجتماعية', ['special','living','welfare']],
   ['السكن والتواصل', ['address','landmark','phone']]
 ];
-const WIDE = new Set(['address','landmark','motherFull']);
+const ROLES_SF = [
+  ['front', /وجه/], ['back', /ظهر/], ['photo', /صوره|صورة/],
+  ['name', /الاسم الرباعي|الاسم الكامل|^الاسم$|اسم الموظف|اسم المدرس/], ['mother', /اسم ?(ال)?ام/],
+  ['cardNo', /رقم البطاقه|البطاقه الوطنيه|رقم الهويه/], ['birth', /التولد|المواليد|تاريخ الولاده/],
+  ['blood', /فصيله الدم|الدم/], ['jobTitle', /العنوان الوظيفي|الوظيفه|المنصب/], ['svc', /نوع الخدمه|عقد ?\/ ?دائم/],
+  ['spec', /الاختصاص|التخصص|الماده/], ['degree', /الشهاده|التحصيل/], ['grad', /التخرج/],
+  ['hire', /العقد|التعين|التعيين/], ['startCur', /المدرسه الحاليه/], ['start1', /المباشره/],
+  ['address', /عنوان السكن|السكن/], ['phone', /هاتف|موبايل|جوال/], ['email', /البريد|الايميل|email/i]
+];
+const SECTIONS_SF = [
+  ['المعلومات الشخصية', ['mother','birth','blood','cardNo']],
+  ['المعلومات الوظيفية', ['jobTitle','svc','spec','degree','grad','hire','start1','startCur']],
+  ['السكن والتواصل', ['address','phone','email']]
+];
+const TYPES = {
+  students: { roles: ROLES_ST, sections: SECTIONS_ST, title: 'استمارة معلومات الطالب', who: 'الطالب', unit: 'طالب', f1: ['stage', 'كل المراحل'], f2: ['section', 'كل الشعب'], sign: ['توقيع ولي الأمر', 'توقيع المسؤول', 'الختم'] },
+  staff: { roles: ROLES_SF, sections: SECTIONS_SF, title: 'استمارة معلومات الموظف', who: 'الموظف', unit: 'موظف', f1: ['jobTitle', 'كل العناوين الوظيفية'], f2: ['svc', 'كل أنواع الخدمة'], sign: ['توقيع الموظف', 'مدير المدرسة', 'الختم'] }
+};
+let TYPE = 'students'; const T = () => TYPES[TYPE] || TYPES.students;
+const WIDE = new Set(['address','landmark','motherFull','email']);
 
 function mapColumns() {
   R = {}; const used = new Set();
-  ROLES.forEach(([k, re]) => {
+  T().roles.forEach(([k, re]) => {
     const i = H.findIndex((h, j) => !used.has(j) && re.test(norm(h)));
     if (i >= 0) { R[k] = i; used.add(i); }
   });
@@ -247,7 +266,7 @@ function mapColumns() {
 }
 const val = (s, k) => (R[k] != null ? String(s.v[R[k]] ?? '').trim() : '');
 const join = (s, ks) => ks.map(k => val(s, k)).filter(Boolean).join(' ');
-const fullName = s => join(s, ['first','father','grand','ggrand','surname']) || String(s.v.find(x => String(x).trim()) || '');
+const fullName = s => (TYPE === 'staff' ? val(s, 'name') : join(s, ['first','father','grand','ggrand','surname'])) || String(s.v.find(x => String(x).trim()) || '');
 const motherFull = s => join(s, ['mother','mFather','mGrand']);
 const fv = (s, k) => k === 'full' ? fullName(s) : k === 'motherFull' ? motherFull(s) : val(s, k);
 const fl = k => LABEL[k] || (R[k] != null ? String(H[R[k]]).trim() : k);
@@ -266,7 +285,7 @@ async function load(keepRow) {
 }
 let lastSig = '', busy = false;
 const sigOf = d => SRC + '|' + d.rows.length + '|' + (d.rows.length ? JSON.stringify(d.rows[d.rows.length - 1].v) : '') + '|' + d.headers.join('|');
-function stamp() { $('sub').textContent = `${S.length} طالب · آخر تحديث ${new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })} · تحديث تلقائي`; }
+function stamp() { $('sub').textContent = `${S.length} ${T().unit} · آخر تحديث ${new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' })} · تحديث تلقائي`; }
 function applyData(d, keepRow) {
   H = d.headers; S = d.rows; mapColumns(); lastSig = sigOf(d);
   R.extraImg = R.extra.filter(j => S.some(s => isDrive(s.v[j])));
@@ -283,7 +302,7 @@ async function autoRefresh() {
     const before = S.length, keep = view[cur] ? view[cur].row : undefined;
     applyData(d, keep);
     const n = S.length - before;
-    toast(n > 0 ? `وصل ${n} طالب جديد` : 'تم تحديث البيانات من الجدول');
+    toast(n > 0 ? `وصل ${n} ${T().unit} جديد` : 'تم تحديث البيانات من الجدول');
   } catch (e) { if (/AUTH/.test(emsg(e))) showLogin('login'); } finally { busy = false; }
 }
 setInterval(autoRefresh, 60000);
@@ -295,17 +314,17 @@ function fillFilters() {
     el.innerHTML = `<option value="">${all}</option>` + vs.map(v => `<option>${esc(v)}</option>`).join('');
     el.value = vs.includes(keep) ? keep : ''; el.hidden = R[k] == null;
   };
-  opts('stage', $('fSt'), 'كل المراحل'); opts('section', $('fSe'), 'كل الشعب');
+  opts(T().f1[0], $('fSt'), T().f1[1]); opts(T().f2[0], $('fSe'), T().f2[1]);
 }
 function render(keepRow) {
   const q = norm($('q').value), st = $('fSt').value, se = $('fSe').value, so = $('sort').value;
-  view = S.filter(s => (!st || val(s,'stage') === st) && (!se || val(s,'section') === se) &&
+  view = S.filter(s => (!st || val(s,T().f1[0]) === st) && (!se || val(s,T().f2[0]) === se) &&
     (!q || norm(fullName(s) + ' ' + val(s,'cardNo') + ' ' + val(s,'phone') + ' ' + motherFull(s)).includes(q)));
   if (so === 'new') view.reverse();
   if (so === 'az') view.sort((a, b) => fullName(a).localeCompare(fullName(b), 'ar'));
   $('cnt').textContent = `${view.length} من ${S.length}`;
   $('list').innerHTML = view.map((s, i) => {
-    const n = fullName(s), sub = [val(s,'stage'), val(s,'section')].filter(Boolean).join(' / ');
+    const n = fullName(s), sub = [val(s,T().f1[0]), val(s,T().f2[0])].filter(Boolean).join(' / ');
     return `<div class="it" data-i="${i}"><div class="av">${esc(n.trim().charAt(0) || '؟')}</div><div><b>${esc(n)}</b><span>${esc(sub)}${val(s,'cardNo') ? ' · ' + esc(val(s,'cardNo')) : ''}</span></div></div>`;
   }).join('') || '<p class="count" style="padding:12px">لا توجد نتائج</p>';
   let i = keepRow ? view.findIndex(s => s.row === keepRow) : -1;
@@ -338,7 +357,7 @@ function fieldsHTML(s, keys) {
     `<div class="${wide[i] ? 'f w' : 'f'}"><div class="l">${esc(fl(k))}</div><div class="v">${esc(fv(s, k)) || '—'}</div></div>`).join('')}</div>`;
 }
 function pageHTML(s) {
-  const sec = SECTIONS.map(([t, ks]) => { const f = fieldsHTML(s, ks); return f ? `<div class="sec"><h3>${t}</h3>${f}</div>` : ''; }).join('');
+  const sec = T().sections.map(([t, ks]) => { const f = fieldsHTML(s, ks); return f ? `<div class="sec"><h3>${t}</h3>${f}</div>` : ''; }).join('');
   const other = (R.extraTxt || []).filter(j => String(s.v[j] ?? '').trim());
   const otherHTML = other.length ? `<div class="sec"><h3>معلومات أخرى</h3><div class="fs">${other.map(j => `<div class="f w"><div class="l">${esc(H[j])}</div><div class="v">${esc(s.v[j])}</div></div>`).join('')}</div></div>` : '';
   const cardsOn = R.front != null || R.back != null;
@@ -348,10 +367,10 @@ function pageHTML(s) {
       <div class="ht">
         ${cfg.dept ? `<div class="d">${esc(cfg.dept)}</div>` : ''}
         ${cfg.school ? `<div class="s">${esc(cfg.school)}</div>` : ''}
-        <h2>${esc(cfg.title || 'استمارة معلومات الطالب')}</h2>
+        <h2>${esc(TYPE === 'staff' ? T().title : (cfg.title || T().title))}</h2>
         ${cfg.year ? `<div class="y">العام الدراسي ${esc(cfg.year)}</div>` : ''}
       </div>
-      ${R.photo != null ? img(val(s,'photo'), 'ph') : '<div class="ph">صورة الطالب</div>'}
+      ${R.photo != null ? img(val(s,'photo'), 'ph') : `<div class="ph">صورة ${T().who}</div>`}
     </div>
     <div class="nm">${esc(fullName(s))}</div>
     ${sec}${otherHTML}
@@ -359,8 +378,8 @@ function pageHTML(s) {
       <div class="cards">
         <div class="cd"><span>${esc(R.front != null ? H[R.front] : 'وجه البطاقة')}</span>${img(val(s,'front'), 'cb')}</div>
         <div class="cd"><span>${esc(R.back != null ? H[R.back] : 'ظهر البطاقة')}</span>${img(val(s,'back'), 'cb')}</div>
-      </div></div>` : '<div style="flex:1"></div>'}
-    <div class="ft"><div>توقيع ولي الأمر</div><div>توقيع المسؤول</div><div>الختم</div></div>
+      </div></div>` : (TYPE === 'staff' ? '<div class="sec" style="flex:1;display:flex;flex-direction:column;min-height:0"><h3>ملاحظات</h3><div style="flex:1;min-height:25mm;border:1px solid #bbb;border-radius:2mm"></div></div>' : '<div style="flex:1"></div>')}
+    <div class="ft">${T().sign.map(x => `<div>${x}</div>`).join('')}</div>
     <div class="meta"><span>تسلسل الجدول: ${s.row - 1}</span><span>${R.ts != null && s.v[R.ts] ? 'تاريخ التسجيل: ' + esc(s.v[R.ts]) : ''}</span></div>
   </div>`;
 }
@@ -425,7 +444,7 @@ function openLB(id, title) {
 function closeLB() { $('lb').classList.remove('on'); LB.id = ''; $('lbI').removeAttribute('src'); }
 $('prev').addEventListener('click', e => {
   const im = e.target.closest('.ph img, .cb img'); if (!im || !im.dataset.id) return;
-  const t = im.closest('.cd')?.querySelector('span')?.textContent || 'صورة الطالب';
+  const t = im.closest('.cd')?.querySelector('span')?.textContent || ('صورة ' + T().who);
   openLB(im.dataset.id, t);
 });
 $('lbX').onclick = closeLB;
@@ -527,10 +546,12 @@ async function loadSources(pick) {
   if (pick) SRC = pick;
   if (!SRCS.some(s => s.id === SRC)) SRC = SRCS[0] ? SRCS[0].id : '';
   try { localStorage.setItem('ssrc', SRC); } catch (e) {}
+  TYPE = (SRCS.find(s => s.id === SRC) || {}).type || 'students';
   drawTabs();
 }
 function switchTo(id) {
   SRC = id; try { localStorage.setItem('ssrc', SRC); } catch (e) {}
+  TYPE = (SRCS.find(s => s.id === SRC) || {}).type || 'students';
   drawTabs(); $('q').value = ''; $('fSt').value = ''; $('fSe').value = '';
   cur = -1; S = []; view = []; $('list').innerHTML = ''; $('cnt').textContent = '';
   $('prev').innerHTML = '<p id="empty">جارِ تحميل القائمة…</p>'; load();
@@ -544,14 +565,14 @@ $('tabs').addEventListener('click', async e => {
     try { await RUN('removeSource', s.id); await loadSources(); switchTo(SRC); toast('تم حذف القائمة'); } catch (er) { toast(emsg(er)); }
     return;
   }
-  if (e.target.closest('#tAdd')) { $('srcN').value = ''; $('srcU').value = ''; $('srcE').textContent = ''; $('ovSrc').classList.add('on'); setTimeout(() => $('srcN').focus(), 50); return; }
+  if (e.target.closest('#tAdd')) { $('srcN').value = ''; $('srcU').value = ''; $('srcT').value = 'students'; $('srcE').textContent = ''; $('ovSrc').classList.add('on'); setTimeout(() => $('srcN').focus(), 50); return; }
   const b = e.target.closest('[data-s]');
   if (b && b.dataset.s !== SRC) switchTo(b.dataset.s);
 });
 $('srcX').onclick = () => $('ovSrc').classList.remove('on');
 $('fmSrc').addEventListener('submit', async e => {
   e.preventDefault(); $('srcB').disabled = true; $('srcE').textContent = 'جارِ التحقق من الجدول…';
-  try { const id = await RUN('addSource', $('srcN').value, $('srcU').value); await loadSources(id); $('ovSrc').classList.remove('on'); switchTo(id); toast('تمت إضافة القائمة'); }
+  try { const id = await RUN('addSource', $('srcN').value, $('srcU').value, $('srcT').value); await loadSources(id); $('ovSrc').classList.remove('on'); switchTo(id); toast('تمت إضافة القائمة'); }
   catch (er) { $('srcE').textContent = emsg(er); } finally { $('srcB').disabled = false; }
 });
 start();
