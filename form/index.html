@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<title>استمارة معلومات الطالب - متوسطة الباسقات</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#1e3a5f; --primary2:#2f6fb0; --accent:#14b8a6;
+    --bg:#eef3f9; --card:#fff; --text:#1f2937; --muted:#6b7280;
+    --border:#dbe3ee; --danger:#dc2626; --ok:#16a34a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  header{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;padding:28px 18px 86px;text-align:center;border-radius:0 0 32px 32px;box-shadow:0 10px 30px rgba(30,58,95,.25)}
+  header .logo{width:58px;height:58px;border-radius:18px;background:rgba(255,255,255,.15);display:grid;place-items:center;margin:0 auto 10px;font-size:30px}
+  header h1{font-size:22px;font-weight:800}
+  header p{opacity:.85;margin-top:4px;font-size:14px}
+
+   
+  .stepper{display:flex;justify-content:space-between;max-width:420px;margin:20px auto 0;position:relative}
+  .stepper::before{content:'';position:absolute;top:16px;right:16px;left:16px;height:3px;background:rgba(255,255,255,.25)}
+  .stepper .bar{position:absolute;top:16px;right:16px;height:3px;background:#5eead4;transition:width .35s}
+  .st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;width:64px}
+  .st .dot{width:34px;height:34px;border-radius:50%;background:#2a5585;border:2px solid rgba(255,255,255,.35);display:grid;place-items:center;font-weight:800;font-size:14px;transition:.3s}
+  .st span{font-size:11.5px;opacity:.75}
+  .st.active .dot{background:#fff;color:var(--primary);border-color:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.2)}
+  .st.active span{opacity:1;font-weight:700}
+  .st.done .dot{background:#14b8a6;border-color:#14b8a6}
+
+  main{max-width:600px;margin:-60px auto 30px;padding:0 14px}
+  .card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 6px 22px rgba(15,23,42,.07)}
+  .step{display:none;animation:fade .3s ease}
+  .step.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+  h2{font-size:18px;font-weight:800;color:var(--primary);margin-bottom:4px}
+  .sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+  h3{font-size:15px;font-weight:800;color:var(--primary);margin:18px 0 10px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:1fr 1.4fr 1.1fr;gap:10px}
+  .f{margin-bottom:12px}
+  label.lbl{display:block;font-size:14px;font-weight:700;margin-bottom:6px;color:#374151}
+  input[type=text],input[type=tel],select{width:100%;padding:13px 14px;border:1.5px solid var(--border);border-radius:12px;font-family:inherit;font-size:16px;background:#f8fafc;transition:.2s;color:var(--text);appearance:none}
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;padding-left:30px}
+  input:focus,select:focus{outline:none;border-color:var(--primary2);background:#fff;box-shadow:0 0 0 4px rgba(47,111,176,.12)}
+  .num-in{direction:ltr;text-align:right;letter-spacing:2px;font-weight:700}
+  .counter{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px}
+  .counter b{color:var(--danger)}
+  .counter.ok b{color:var(--ok)}
+  .hint{font-size:12.5px;color:var(--muted);line-height:1.7}
+  .invalid{border-color:var(--danger)!important;background:#fef2f2!important}
+
+  .photo{border:2px dashed var(--border);border-radius:16px;padding:14px;text-align:center;margin-bottom:12px;background:#fbfdff;transition:.2s}
+  .photo.has{border-style:solid;border-color:var(--accent);background:#f0fdfa}
+  .photo .title{font-weight:700;font-size:14.5px;margin-bottom:10px}
+  .photo .preview{display:none;width:100%;max-height:200px;object-fit:contain;border-radius:12px;margin-bottom:10px;background:#fff}
+  .photo.has .preview{display:block}
+  .photo .preview.round{width:130px;height:130px;object-fit:cover;border-radius:50%;margin:0 auto 10px;border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .btns{display:flex;gap:8px;justify-content:center}
+  .btn-pick{flex:1;max-width:170px;padding:11px 8px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:700}
+  .btn-cam{background:var(--primary);color:#fff}
+  .btn-gal{background:#e6edf6;color:var(--primary)}
+
+  .seg{display:flex;background:#eef2f7;border-radius:14px;padding:5px;gap:5px;margin-bottom:14px}
+  .seg label{flex:1;text-align:center;padding:12px 6px;border-radius:10px;cursor:pointer;font-weight:700;font-size:14.5px;color:var(--muted);transition:.2s}
+  .seg input{display:none}
+  .seg input:checked+label{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .seg.invalid{outline:2px solid var(--danger)}
+  .cond{display:none}
+  .cond.show{display:block;animation:fade .25s}
+
+  .err{background:#fef2f2;color:var(--danger);border:1px solid #fecaca;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px;display:none;line-height:1.8}
+  .err.show{display:block}
+
+  .nav{display:flex;gap:10px;margin-top:20px}
+  .btn{flex:1;padding:15px;border:none;border-radius:14px;cursor:pointer;font-family:inherit;font-size:17px;font-weight:800}
+  .btn:active{transform:scale(.98)}
+  .btn-next{color:#fff;background:linear-gradient(135deg,var(--accent),var(--primary2));box-shadow:0 8px 20px rgba(20,184,166,.28)}
+  .btn-prev{flex:.55;background:#e6edf6;color:var(--primary)}
+
+  .review{background:#f8fafc;border-radius:14px;padding:6px 14px;margin-top:6px}
+  .review div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf1f6;font-size:14px}
+  .review div:last-child{border:none}
+  .review span{color:var(--muted)}
+  .review b{text-align:left}
+
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;place-items:center;z-index:50;backdrop-filter:blur(3px)}
+  .overlay.show{display:grid}
+  .box{background:#fff;border-radius:22px;padding:30px 26px;text-align:center;width:min(88%,340px)}
+  .spin{width:52px;height:52px;border:5px solid #e5e7eb;border-top-color:var(--accent);border-radius:50%;margin:0 auto 16px;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .success{display:none;text-align:center;padding:30px 10px}
+  .success.show{display:block}
+  .success .ic{width:84px;height:84px;border-radius:50%;background:#dcfce7;color:var(--ok);display:grid;place-items:center;font-size:44px;margin:0 auto 16px}
+  .success p{color:var(--muted);margin:8px 0 22px;line-height:1.8}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding-bottom:24px}
+  @media(max-width:370px){.grid{grid-template-columns:1fr}.st span{font-size:10px}}
+
+  .note{display:none;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:14px;line-height:1.7}
+  .note.show{display:block}
+  .pstatus{font-size:13px;font-weight:700;min-height:0;margin:0 0 10px;color:var(--muted)}
+  .pstatus:empty{display:none}
+  .photo.has .pstatus{color:var(--ok)}
+  .photo.failed{border-color:var(--danger);border-style:solid;background:#fef2f2}
+  .photo.failed .pstatus{color:var(--danger)}
+  .photo.uploading{border-style:solid;border-color:#93c5fd;background:#eff6ff}
+  .photo.uploading .preview{display:block;opacity:.6}
+  .photo.failed .preview{display:block}
+  .retry{margin-right:6px;padding:5px 10px;border-radius:8px;border:none;background:var(--danger);color:#fff;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
+  .mini{display:inline-block;width:13px;height:13px;border:2px solid #bfdbfe;border-top-color:#2563eb;border-radius:50%;vertical-align:-2px;animation:sp 1s linear infinite}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎓</div>
+  <h1>استمارة معلومات الطالب</h1>
+  <p>أكمل الخطوات بالترتيب</p>
+  <div class="stepper" id="stepper">
+    <div class="bar" id="bar"></div>
+    <div class="st"><div class="dot">1</div><span>الأساسية</span></div>
+    <div class="st"><div class="dot">2</div><span>الصور</span></div>
+    <div class="st"><div class="dot">3</div><span>الأب</span></div>
+    <div class="st"><div class="dot">4</div><span>الأم</span></div>
+    <div class="st"><div class="dot">5</div><span>التأكيد</span></div>
+  </div>
+</header>
+
+<main>
+  <div class="card" id="formCard">
+    <div class="note" id="restored">💾 تم استرجاع المعلومات التي أدخلتها سابقاً، أكمل من حيث توقفت.</div>
+    <div class="err" id="err"></div>
+
+    
+    <section class="step show" data-step="1">
+      <h2>المعلومات الأساسية</h2>
+      <p class="sub">إذا كان الاسم مركّباً (مثل: عبد الرحمن) اكتبه كاملاً في حقله.</p>
+      <div class="grid">
+        <div class="f"><label class="lbl">الاسم الأول</label><input type="text" id="first" placeholder="مثال: عبد الله"></div>
+        <div class="f"><label class="lbl">اسم الأب</label><input type="text" id="father"></div>
+        <div class="f"><label class="lbl">اسم الجد</label><input type="text" id="grand"></div>
+        <div class="f"><label class="lbl">اسم والد الجد</label><input type="text" id="great"></div>
+      </div>
+      <div class="f"><label class="lbl">اللقب <span style="color:var(--muted);font-weight:500">(إن وجد)</span></label><input type="text" id="surname" placeholder="مثال: الجبوري"></div>
+      <h3>تاريخ الميلاد</h3>
+      <div class="grid3">
+        <div><label class="lbl">اليوم</label><select id="day"><option value="">--</option></select></div>
+        <div><label class="lbl">الشهر</label><select id="month"><option value="">--</option></select></div>
+        <div><label class="lbl">السنة</label><select id="year"><option value="">--</option></select></div>
+      </div>
+
+      <h3>المعلومات الدراسية</h3>
+      <div class="grid">
+        <div class="f"><label class="lbl">المرحلة</label><select id="stage"><option value="">-- اختر --</option></select></div>
+        <div class="f"><label class="lbl">الشعبة</label><select id="section"><option value="">-- اختر --</option></select></div>
+      </div>
+      <div class="f"><label class="lbl">حالة الرسوب</label><select id="fail"><option value="">-- اختر --</option><option value="لا يوجد رسوب">لا يوجد رسوب</option><option value="يوجد رسوب مسبقاً">يوجد رسوب مسبقاً</option></select></div>
+
+      <h3>الديانة</h3>
+      <select id="religion"><option value="">-- اختر --</option></select>
+      <div class="cond" id="religionOtherBox" style="margin-top:10px">
+        <input type="text" id="religionOther" placeholder="اكتب الديانة">
+      </div>
+    </section>
+
+    
+    <section class="step" data-step="2">
+      <h2>صورة الطالب والبطاقة</h2>
+      <p class="sub">كل صورة تُرفع تلقائياً بعد التقاطها، انتظر علامة ✓.</p>
+      <div class="photo" data-key="student" data-round="1" data-facing="user" data-camonly="1"><div class="title">صورة شخصية للطالب</div><p class="hint" style="margin-bottom:10px">📸 تُلتقط بالكاميرا مباشرة فقط</p></div>
+      <div class="photo" data-key="idFront"><div class="title">البطاقة الموحدة / الجنسية - الوجه الأمامي</div></div>
+      <div class="photo" data-key="idBack"><div class="title">البطاقة الموحدة / الجنسية - الوجه الخلفي</div></div>
+      <div class="f">
+        <label class="lbl">رقم البطاقة الموحدة</label>
+        <input type="tel" id="idNumber" class="num-in" inputmode="numeric" maxlength="12" placeholder="000000000000">
+        <div class="counter" id="idCounter"><span>يجب أن يتكون من 12 رقماً</span><b>0 / 12</b></div>
+      </div>
+    </section>
+
+    
+    <section class="step" data-step="3">
+      <h2>معلومات الأب</h2>
+      <p class="sub">اختر حالة الأب ثم أرفق المستمسك المطلوب.</p>
+      <div class="f"><label class="lbl">هل الأب على قيد الحياة؟</label><select id="fatherStatus"><option value="">-- اختر --</option><option value="alive">على قيد الحياة</option><option value="dead">متوفى</option></select></div>
+      <div class="f"><label class="lbl">التحصيل الدراسي للأب</label><select id="fatherEdu"><option value="">-- اختر --</option></select></div>
+      <div class="cond" id="fatherAlive">
+        <div class="photo" data-key="fatherFront"><div class="title">بطاقة الأب - الوجه الأمامي</div></div>
+        <div class="photo" data-key="fatherBack"><div class="title">بطاقة الأب - الوجه الخلفي</div></div>
+      </div>
+      <div class="cond" id="fatherDead">
+        <div class="photo" data-key="fatherDeath"><div class="title">صورة شهادة وفاة الأب</div></div>
+      </div>
+    </section>
+
+    
+    <section class="step" data-step="4">
+      <h2>معلومات الأم وولي الأمر</h2>
+      <p class="sub">اختر حالة الأم ثم أرفق المستمسك المطلوب.</p>
+      <div class="f"><label class="lbl">هل الأم على قيد الحياة؟</label><select id="motherStatus"><option value="">-- اختر --</option><option value="alive">على قيد الحياة</option><option value="dead">متوفاة</option></select></div>
+      <div class="f"><label class="lbl">التحصيل الدراسي للأم</label><select id="motherEdu"><option value="">-- اختر --</option></select></div>
+      <div class="cond" id="motherAlive">
+        <div class="photo" data-key="motherFront"><div class="title">بطاقة الأم - الوجه الأمامي</div></div>
+        <div class="photo" data-key="motherBack"><div class="title">بطاقة الأم - الوجه الخلفي</div></div>
+      </div>
+      <div class="cond" id="motherDead">
+        <div class="photo" data-key="motherDeath"><div class="title">صورة شهادة وفاة الأم</div></div>
+      </div>
+      <h3>📞 رقم هاتف ولي الأمر</h3>
+      <input type="tel" id="phone" class="num-in" inputmode="numeric" maxlength="11" placeholder="07XXXXXXXXX">
+      <div class="counter" id="phoneCounter"><span>11 رقماً ويبدأ بـ 07</span><b>0 / 11</b></div>
+    </section>
+
+    
+    <section class="step" data-step="5">
+      <h2>مراجعة المعلومات</h2>
+      <p class="sub">تأكد من صحة المعلومات قبل الإرسال.</p>
+      <div class="review" id="review"></div>
+    </section>
+
+    <div class="nav">
+      <button type="button" class="btn btn-prev" id="prev" style="display:none">→ السابق</button>
+      <button type="button" class="btn btn-next" id="next">التالي ←</button>
+    </div>
+  </div>
+
+  <div class="card success" id="success">
+    <div class="ic">✓</div>
+    <h2>تم إرسال البيانات بنجاح</h2>
+    <p id="successMsg"></p>
+    <button class="btn btn-next" style="width:100%" id="again">تسجيل طالب آخر</button>
+  </div>
+</main>
+<footer>جميع البيانات محفوظة بسرية تامة</footer>
+
+<div class="overlay" id="ov"><div class="box"><div class="spin"></div><b id="ovText">جارِ إرسال البيانات...</b><p class="hint">يرجى الانتظار وعدم إغلاق الصفحة</p></div></div>
+
+<script>
+/* اتصال الاستمارة بخادم Google Apps Script (يعمل من أي متصفح) */
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbxg4PNtXZPnB1FYFmgdhzVwslKzu78XVxaSUj_Kko-pkIBehED1ut4w99iIXTeTGmbE9g/exec';
+  function call(fn, args, ok, fail) {
+    fetch(API, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { if (j.ok) { if (ok) ok(j.data); } else if (fail) fail(new Error(j.error)); },
+            function () { if (fail) fail(new Error('تعذّر الاتصال، تحقق من الإنترنت وحاول مرة أخرى')); });
+  }
+  function runner(ok, fail) {
+    return new Proxy({}, { get: function (_, k) {
+      if (k === 'withSuccessHandler') return function (h) { return runner(h, fail); };
+      if (k === 'withFailureHandler') return function (h) { return runner(ok, h); };
+      return function () { call(k, [].slice.call(arguments), ok, fail); };
+    } });
+  }
+  window.google = { script: { run: runner(null, null) } };
+})();
+</script>
+<script>
+  var ID_LEN = 12, PHONE_LEN = 11, TOTAL = 5, DRAFT_KEY = 'studentFormDraft_v2';
+  var $ = function (id) { return document.getElementById(id); };
+  var step = 1, sending = false, restoring = false;
+  var boxes = {};      
+  var uploaded = {};   
+  var TEXT_FIELDS = ['first', 'father', 'grand', 'great', 'surname', 'day', 'month', 'year', 'stage', 'section', 'religion', 'religionOther', 'idNumber', 'fatherEdu', 'motherEdu', 'phone'];
+  var RADIOS = ['fail', 'fatherStatus', 'motherStatus'];
+  var MONTHS = ['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+
+  
+  for (var d = 1; d <= 31; d++) $('day').add(new Option(d, d));
+  MONTHS.forEach(function (m, i) { $('month').add(new Option((i + 1) + ' - ' + m, i + 1)); });
+  for (var y = 2006; y <= 2020; y++) $('year').add(new Option(y, y));
+  ['الأول متوسط', 'الثاني متوسط', 'الثالث متوسط'].forEach(function (e) { $('stage').add(new Option(e, e)); });
+  ['أ', 'ب', 'ج', 'د', 'هـ', 'و'].forEach(function (e) { $('section').add(new Option(e, e)); });
+  ['الإسلام', 'المسيحية', 'الإيزيدية', 'الصابئة المندائية', 'أخرى'].forEach(function (e) { $('religion').add(new Option(e, e)); });
+  var EDU = ['أمي', 'يقرأ ويكتب', 'ابتدائية', 'متوسطة', 'إعدادية', 'معهد / دبلوم', 'بكالوريوس', 'ماجستير', 'دكتوراه'];
+  ['كاسب'].concat(EDU).forEach(function (e) { $('fatherEdu').add(new Option(e, e)); });
+  ['ربة بيت'].concat(EDU).forEach(function (e) { $('motherEdu').add(new Option(e, e)); });
+  $('religion').addEventListener('change', function () { $('religionOtherBox').classList.toggle('show', this.value === 'أخرى'); });
+
+  
+  document.querySelectorAll('.photo').forEach(function (box) {
+    var key = box.dataset.key;
+    var img = document.createElement('img');
+    img.className = 'preview' + (box.dataset.round ? ' round' : '');
+    box.querySelector('.title').after(img);
+    var status = document.createElement('div'); status.className = 'pstatus';
+    var cam = document.createElement('input'); cam.type = 'file'; cam.accept = 'image/*'; cam.hidden = true;
+    cam.setAttribute('capture', box.dataset.facing || 'environment');
+    var gal = document.createElement('input'); gal.type = 'file'; gal.accept = 'image/*'; gal.hidden = true;
+    var btns = document.createElement('div'); btns.className = 'btns';
+    btns.innerHTML = '<button type="button" class="btn-pick btn-cam">📷 الكاميرا</button>' + (box.dataset.camonly ? '' : '<button type="button" class="btn-pick btn-gal">🖼️ المعرض</button>');
+    btns.children[0].onclick = function () { cam.click(); };
+    if (btns.children[1]) btns.children[1].onclick = function () { gal.click(); };
+    box.append(status, btns, cam, gal);
+    var b = boxes[key] = { box: box, img: img, status: status, btns: btns, data: null, thumb: null, state: '', tok: 0 };
+    var onPick = function (e) {
+      var file = e.target.files[0]; e.target.value = '';
+      if (!file) return;
+      if (box.dataset.camonly && Date.now() - file.lastModified > 10 * 60 * 1000) {
+        showErr(['صورة الطالب يجب أن تُلتقط الآن بالكاميرا، لا يمكن رفعها من الاستوديو']); return;
+      }
+      compress(file, 1600, 0.78).then(function (data) {
+        b.data = data; img.src = data;
+        return makeThumb(data);
+      }).then(function (t) {
+        b.thumb = t; delete uploaded[key];
+        upload(key);
+      }).catch(function () { showErr(['تعذّرت قراءة الصورة، جرّب صورة أخرى']); });
+    };
+    cam.onchange = onPick; gal.onchange = onPick;
+  });
+
+  function setState(key, state, msg) {
+    var b = boxes[key]; b.state = state;
+    b.box.classList.toggle('has', state === 'done');
+    b.box.classList.toggle('uploading', state === 'up');
+    b.box.classList.toggle('failed', state === 'fail');
+    if (state) b.box.classList.remove('invalid');
+    b.status.innerHTML = state === 'up' ? '<span class="mini"></span> جارِ رفع الصورة...' :
+      state === 'done' ? '✓ تم رفع الصورة' :
+      state === 'fail' ? '⚠️ ' + (msg || 'فشل الرفع') + ' <button type="button" class="retry">إعادة المحاولة</button>' : '';
+    var r = b.status.querySelector('.retry');
+    if (r) r.onclick = function () { upload(key); };
+    if (state === 'done' || state === 'fail') b.btns.children[0].textContent = '📷 إعادة';
+  }
+
+  function upload(key) {
+    var b = boxes[key];
+    if (!b.data) { setState(key, 'fail', 'الصورة غير موجودة، التقطها مرة أخرى'); return; }
+    var tok = ++b.tok;
+    setState(key, 'up');
+    google.script.run
+      .withSuccessHandler(function (id) {
+        if (tok !== b.tok) return;
+        uploaded[key] = { id: id, thumb: b.thumb };
+        setState(key, 'done'); saveDraft();
+      })
+      .withFailureHandler(function (err) {
+        if (tok !== b.tok) return;
+        setState(key, 'fail', 'فشل الرفع، تحقق من الإنترنت');
+      })
+      .uploadImage(b.data, key);
+  }
+
+  function compress(file, max, q) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, max / Math.max(im.width, im.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q));
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(); };
+      im.src = url;
+    });
+  }
+  function makeThumb(dataUrl) {
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, 260 / Math.max(im.width, im.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.6));
+      };
+      im.onerror = function () { res(null); };
+      im.src = dataUrl;
+    });
+  }
+
+  
+  function bindStatus(id, aliveId, deadId) {
+    var el = $(id);
+    el.onchange = function () {
+      $(aliveId).classList.toggle('show', el.value === 'alive');
+      $(deadId).classList.toggle('show', el.value === 'dead');
+      el.classList.remove('invalid');
+      saveDraft();
+    };
+  }
+  bindStatus('fatherStatus', 'fatherAlive', 'fatherDead');
+  bindStatus('motherStatus', 'motherAlive', 'motherDead');
+  var radio = function (n) { return $(n).value; };
+
+  
+  var toEn = function (s) { return s.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); }); };
+  function digitsField(id, counterId, len) {
+    var el = $(id), ct = $(counterId);
+    el.addEventListener('input', function () {
+      el.value = toEn(el.value).replace(/\D/g, '').slice(0, len);
+      ct.querySelector('b').textContent = el.value.length + ' / ' + len;
+      ct.classList.toggle('ok', el.value.length === len);
+      el.classList.remove('invalid');
+    });
+  }
+  digitsField('idNumber', 'idCounter', ID_LEN);
+  digitsField('phone', 'phoneCounter', PHONE_LEN);
+
+  document.querySelectorAll('input[type=text],input[type=tel],select').forEach(function (el) {
+    el.addEventListener('input', function () { el.classList.remove('invalid'); saveDraft(); });
+    el.addEventListener('change', function () { el.classList.remove('invalid'); saveDraft(); });
+  });
+  var val = function (id) { return $(id).value.replace(/\s+/g, ' ').trim(); };
+  var bad = function (el) { el.classList.add('invalid'); };
+
+  function needPhotos(n) {
+    if (n === 2) return ['student', 'idFront', 'idBack'];
+    if (n === 3) return radio('fatherStatus') === 'alive' ? ['fatherFront', 'fatherBack'] : radio('fatherStatus') === 'dead' ? ['fatherDeath'] : [];
+    if (n === 4) return radio('motherStatus') === 'alive' ? ['motherFront', 'motherBack'] : radio('motherStatus') === 'dead' ? ['motherDeath'] : [];
+    return [];
+  }
+  function allNeeded() { return needPhotos(2).concat(needPhotos(3), needPhotos(4)); }
+
+  
+  function saveDraft(extra) {
+    if (restoring) return;
+    try {
+      var dr = { step: step, f: {}, r: {}, up: uploaded, sending: sending };
+      TEXT_FIELDS.forEach(function (id) { dr.f[id] = $(id).value; });
+      RADIOS.forEach(function (n) { dr.r[n] = radio(n); });
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(dr));
+    } catch (e) {}
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+  function loadDraft() {
+    var dr = null;
+    try { dr = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
+    if (!dr) return null;
+    restoring = true;
+    TEXT_FIELDS.forEach(function (id) { if (dr.f && dr.f[id] != null) $(id).value = dr.f[id]; });
+    ['idNumber', 'phone'].forEach(function (id) { $(id).dispatchEvent(new Event('input')); });
+    $('religionOtherBox').classList.toggle('show', $('religion').value === 'أخرى');
+    RADIOS.forEach(function (n) {
+      var v = dr.r && dr.r[n];
+      if (!v) return;
+      $(n).value = v; if ($(n).onchange) $(n).onchange();
+    });
+    Object.keys(dr.up || {}).forEach(function (k) {
+      if (!boxes[k] || !dr.up[k] || !dr.up[k].id) return;
+      uploaded[k] = dr.up[k];
+      boxes[k].thumb = dr.up[k].thumb;
+      if (dr.up[k].thumb) boxes[k].img.src = dr.up[k].thumb;
+      setState(k, 'done');
+    });
+    restoring = false;
+    return dr;
+  }
+
+  
+  function validate(n) {
+    var e = [];
+    if (n === 1) {
+      ['first', 'father', 'grand', 'great'].forEach(function (id) { if (!val(id)) bad($(id)); });
+      if (['first', 'father', 'grand', 'great'].some(function (id) { return !val(id); })) e.push('أكمل الاسم الرباعي');
+      else if (['first', 'father', 'grand', 'great'].some(function (id) { return /[0-9٠-٩]/.test(val(id)); })) e.push('الاسم لا يحتوي على أرقام');
+      if (/[0-9٠-٩]/.test(val('surname'))) { bad($('surname')); e.push('اللقب لا يحتوي على أرقام'); }
+      var d = +$('day').value, m = +$('month').value, y = +$('year').value;
+      if (!d || !m || !y) { ['day', 'month', 'year'].forEach(function (id) { if (!$(id).value) bad($(id)); }); e.push('اختر تاريخ الميلاد كاملاً'); }
+      else if (new Date(y, m - 1, d).getDate() !== d) { bad($('day')); e.push('هذا اليوم غير موجود في الشهر المختار'); }
+      if (!$('stage').value) { bad($('stage')); e.push('اختر المرحلة'); }
+      if (!$('section').value) { bad($('section')); e.push('اختر الشعبة'); }
+      if (!radio('fail')) { bad($('fail')); e.push('اختر حالة الرسوب'); }
+      if (!$('religion').value) { bad($('religion')); e.push('اختر الديانة'); }
+      else if ($('religion').value === 'أخرى' && !val('religionOther')) { bad($('religionOther')); e.push('اكتب الديانة'); }
+    }
+    if (n === 3 && !radio('fatherStatus')) { bad($('fatherStatus')); e.push('اختر هل الأب على قيد الحياة'); }
+    if (n === 4 && !radio('motherStatus')) { bad($('motherStatus')); e.push('اختر هل الأم على قيد الحياة'); }
+    if (n === 3 && !$('fatherEdu').value) { bad($('fatherEdu')); e.push('اختر التحصيل الدراسي للأب'); }
+    if (n === 4 && !$('motherEdu').value) { bad($('motherEdu')); e.push('اختر التحصيل الدراسي للأم'); }
+    if (n >= 2 && n <= 4) {
+      var keys = needPhotos(n);
+      var busy = keys.filter(function (k) { return boxes[k].state === 'up'; });
+      var miss = keys.filter(function (k) { return !uploaded[k] && boxes[k].state !== 'up'; });
+      miss.forEach(function (k) { bad(boxes[k].box); });
+      if (miss.length) e.push('أرفق جميع الصور المطلوبة');
+      if (busy.length) e.push('انتظر حتى يكتمل رفع الصور (علامة ✓)');
+    }
+    if (n === 2 && $('idNumber').value.length !== ID_LEN) {
+      bad($('idNumber')); e.push('رقم البطاقة يجب أن يكون ' + ID_LEN + ' رقماً بالضبط (المدخل: ' + $('idNumber').value.length + ')');
+    }
+    if (n === 4) {
+      var p = $('phone').value;
+      if (p.length !== PHONE_LEN) { bad($('phone')); e.push('رقم الهاتف يجب أن يكون ' + PHONE_LEN + ' رقماً بالضبط (المدخل: ' + p.length + ')'); }
+      else if (!/^07[0-9]{9}$/.test(p)) { bad($('phone')); e.push('رقم الهاتف يجب أن يبدأ بـ 07'); }
+    }
+    return e;
+  }
+
+  function showErr(list) {
+    var el = $('err');
+    if (!list || !list.length) { el.classList.remove('show'); return; }
+    el.innerHTML = '⚠️ ' + list.join('<br>⚠️ ');
+    el.classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function buildReview() {
+    var rows = [
+      ['الاسم الرباعي', [val('first'), val('father'), val('grand'), val('great')].join(' ')],
+      ['اللقب', val('surname') || '—'],
+      ['تاريخ الميلاد', $('day').value + ' / ' + $('month').value + ' / ' + $('year').value],
+      ['المرحلة / الشعبة', $('stage').value + ' / ' + $('section').value],
+      ['الرسوب', radio('fail')],
+      ['الديانة', $('religion').value === 'أخرى' ? val('religionOther') : $('religion').value],
+      ['رقم البطاقة', $('idNumber').value],
+      ['حالة الأب', radio('fatherStatus') === 'alive' ? 'على قيد الحياة' : 'متوفى'],
+      ['تحصيل الأب', $('fatherEdu').value],
+      ['حالة الأم', radio('motherStatus') === 'alive' ? 'على قيد الحياة' : 'متوفاة'],
+      ['تحصيل الأم', $('motherEdu').value],
+      ['هاتف ولي الأمر', $('phone').value],
+      ['الصور المرفوعة', allNeeded().filter(function (k) { return uploaded[k]; }).length + ' من ' + allNeeded().length]
+    ];
+    $('review').innerHTML = rows.map(function () { return '<div><span></span><b></b></div>'; }).join('');
+    $('review').querySelectorAll('div').forEach(function (div, i) {
+      div.children[0].textContent = rows[i][0]; div.children[1].textContent = rows[i][1];
+    });
+  }
+
+  function go(n) {
+    step = n;
+    document.querySelectorAll('.step').forEach(function (s) { s.classList.toggle('show', +s.dataset.step === n); });
+    document.querySelectorAll('.st').forEach(function (s, i) {
+      s.classList.toggle('active', i + 1 === n);
+      s.classList.toggle('done', i + 1 < n);
+    });
+    $('bar').style.width = 'calc((100% - 32px) * ' + ((n - 1) / (TOTAL - 1)) + ')';
+    $('prev').style.display = n > 1 ? '' : 'none';
+    $('next').textContent = n === TOTAL ? 'إرسال البيانات ✈️' : 'التالي ←';
+    if (n === TOTAL) buildReview();
+    saveDraft();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('prev').onclick = function () { showErr([]); go(step - 1); };
+  $('next').onclick = function () {
+    if (sending) return;
+    if (step < TOTAL) {
+      var e = validate(step);
+      showErr(e);
+      if (!e.length) go(step + 1);
+      return;
+    }
+    for (var i = 1; i < TOTAL; i++) { var er = validate(i); if (er.length) { go(i); showErr(er); return; } }
+    submit();
+  };
+  $('again').onclick = function () { clearDraft(); location.reload(); };
+
+  
+  window.addEventListener('beforeunload', function (e) {
+    if (sending || allNeeded().some(function (k) { return boxes[k].state === 'up'; })) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  function showSuccess(name) {
+    clearDraft();
+    $('ov').classList.remove('show');
+    $('formCard').style.display = 'none';
+    document.querySelector('.stepper').style.visibility = 'hidden';
+    $('successMsg').textContent = 'تم حفظ معلومات الطالب: ' + name;
+    $('success').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function submit() {
+    var imageIds = {};
+    allNeeded().forEach(function (k) { imageIds[k] = uploaded[k].id; });
+    var payload = {
+      first: val('first'), father: val('father'), grand: val('grand'), great: val('great'), surname: val('surname'),
+      day: +$('day').value, month: +$('month').value, year: +$('year').value,
+      stage: $('stage').value, section: $('section').value, fail: radio('fail'),
+      religion: $('religion').value, religionOther: val('religionOther'),
+      idNumber: $('idNumber').value, phone: $('phone').value,
+      fatherStatus: radio('fatherStatus'), motherStatus: radio('motherStatus'),
+      fatherEdu: $('fatherEdu').value, motherEdu: $('motherEdu').value,
+      imageIds: imageIds
+    };
+    sending = true; saveDraft();
+    $('ovText').textContent = 'جارِ إرسال البيانات...';
+    $('ov').classList.add('show');
+    google.script.run
+      .withSuccessHandler(function (r) { sending = false; showSuccess(r.name); })
+      .withFailureHandler(function (err) {
+        var msg = err && err.message ? err.message.replace(/^Error:\s*/, '') : '';
+        
+        google.script.run
+          .withSuccessHandler(function (done) {
+            sending = false;
+            if (done) return showSuccess(payload.first + ' ' + payload.father + ' ' + payload.grand + ' ' + payload.great);
+            saveDraft();
+            $('ov').classList.remove('show');
+            showErr([msg || 'تعذّر الإرسال، تحقق من الإنترنت واضغط إرسال مرة أخرى']);
+          })
+          .withFailureHandler(function () {
+            sending = false; saveDraft();
+            $('ov').classList.remove('show');
+            showErr([msg || 'تعذّر الإرسال، تحقق من الإنترنت واضغط إرسال مرة أخرى']);
+          })
+          .checkRegistered(payload.idNumber);
+      })
+      .submitForm(payload);
+  }
+
+  
+  var dr = loadDraft();
+  if (dr) {
+    if (dr.sending && $('idNumber').value.length === ID_LEN) {
+      
+      $('ovText').textContent = 'جارِ التحقق من الإرسال السابق...';
+      $('ov').classList.add('show');
+      google.script.run
+        .withSuccessHandler(function (done) {
+          if (done) return showSuccess([val('first'), val('father'), val('grand'), val('great')].join(' '));
+          $('ov').classList.remove('show');
+          go(dr.step || TOTAL); $('restored').classList.add('show');
+        })
+        .withFailureHandler(function () { $('ov').classList.remove('show'); go(dr.step || TOTAL); $('restored').classList.add('show'); })
+        .checkRegistered($('idNumber').value);
+    } else {
+      go(dr.step || 1);
+      if (dr.step > 1 || val('first')) $('restored').classList.add('show');
+    }
+  } else {
+    go(1);
+  }
+</script>
+
+</body>
+</html>
