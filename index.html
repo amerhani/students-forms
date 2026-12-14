@@ -25,7 +25,7 @@ input,select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;ba
 .bar small{display:block;font-weight:400;font-size:12px;opacity:.85}
 .bar button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
 .bar button.pri{background:#fff;color:var(--pri);border-color:#fff}
-.bar a.lnk{display:inline-flex;align-items:center;min-height:42px;padding:9px 14px;border-radius:10px;font-weight:600;text-decoration:none;background:#fde68a;color:#1f2937;border:1px solid #fde68a}
+.bar button.lnk{background:#fde68a;color:#1f2937;border-color:#fde68a}
 
 .app{display:grid;grid-template-columns:330px minmax(0,1fr);flex:1;min-height:0}
 .tabs{display:flex;gap:6px;padding:6px 12px 0;background:var(--pri);overflow-x:auto;flex:none}
@@ -163,7 +163,7 @@ main{overflow:auto;padding:18px}
   <h1>استمارات الطلاب<small id="sub">جارِ تحميل البيانات…</small></h1>
   <button id="bRef" title="جلب الطلاب الجدد من الجدول">تحديث</button>
   <button id="bSet">الترويسة</button> <button id="bPin">تغيير الرمز</button> <button id="bOut">خروج</button>
-  <a class="lnk" id="bQayd" href="https://script.google.com/macros/s/AKfycbzRI0B9bWHi4dxKUEN7uhsEC74nD7AwWfvuMKGo-vm9CDWwLp9LXSaAMR-kY9zkiNw_bw/exec" target="_blank" rel="noopener" title="فتح تطبيق أرشفة قيود الطلاب">📁 أرشفة القيود</a>
+  <button type="button" class="lnk" id="bQayd" title="إدارة حسابات المدخلين ومتابعة القيود المرفوعة">📁 القيود</button>
   <button id="bAll">طباعة القائمة</button>
   <button id="bPrint" class="pri">طباعة الطالب</button>
 </header>
@@ -810,6 +810,245 @@ $('fmSrc').addEventListener('submit', async e => {
 });
 start();
 }
+</script>
+
+<!-- ================= قسم أرشفة القيود (مرتبط بتطبيق أرشفة القيود) ================= -->
+<style>
+.qp{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;display:none}
+.qp.on{display:block}
+.qp-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:var(--pri);color:#fff}
+.qp-top b{font-size:19px;flex:1 1 auto}
+.qp-top small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.qp-top button,.qp-top a{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:600;min-height:42px;display:inline-flex;align-items:center}
+.qp-top a.y{background:#fde68a;color:#1f2937;border-color:#fde68a}
+.qp-in{max-width:980px;margin:0 auto;padding:14px 16px 40px}
+.qp-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.qp-card h3{margin:0 0 10px;font-size:16px;color:var(--muted)}
+.qp label{display:grid;gap:6px;font-size:14px;color:var(--muted);margin-bottom:10px}
+.qp input,.qp select{padding:11px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;width:100%}
+.qp-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.qp-tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.qp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.qp-stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.qp-stat span{font-size:13px;color:var(--muted)} .qp-stat b{display:block;font-size:26px;margin-top:4px}
+.qp table{width:100%;border-collapse:collapse;font-size:14px}
+.qp th,.qp td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+.qp th{color:var(--muted);font-size:13px} .qp td.n,.qp th.n{text-align:center;font-variant-numeric:tabular-nums}
+.qp .sc{overflow-x:auto}
+.qp a.l{color:var(--pri);font-weight:600;text-decoration:none}
+.qp .mut{color:var(--muted);font-size:13px}
+.qp .err{color:var(--acc);font-weight:700;font-size:14px}
+.qp-bars{display:flex;align-items:flex-end;gap:8px;height:120px}
+.qp-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--muted)}
+.qp-bars i{display:block;width:100%;max-width:40px;background:var(--pri);border-radius:6px 6px 0 0;min-height:2px}
+.qp-bars em{font-style:normal;color:var(--ink);font-weight:700;margin-bottom:3px}
+.qp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.qp-row input{flex:1 1 200px}
+.qp .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--pri2);color:var(--pri)}
+.qp .tag.off{background:#fde2e2;color:#b91c1c}
+.qp .chk{display:flex;align-items:center;gap:8px;color:var(--ink)} .qp .chk input{width:20px;height:20px}
+</style>
+
+<div class="qp" id="qp" role="dialog" aria-label="أرشفة القيود">
+  <div class="qp-top">
+    <b>📁 أرشفة القيود<small id="qpWho">إدارة المدخلين ومتابعة القيود المرفوعة</small></b>
+    <a class="y" id="qpEntry" target="_blank" rel="noopener">📷 تطبيق الإدخال</a>
+    <button type="button" id="qpOut" hidden>خروج من القيود</button>
+    <button type="button" id="qpX">رجوع ✕</button>
+  </div>
+  <div class="qp-in">
+    <form class="qp-card" id="qpLogin" autocomplete="on" style="max-width:440px;margin:30px auto">
+      <h3>الدخول بحساب مدير القيود</h3>
+      <label>اسم المستخدم<input id="qpU" dir="ltr" autocapitalize="none" autocomplete="username"></label>
+      <label>كلمة المرور<input id="qpP" type="password" dir="ltr" autocomplete="current-password"></label>
+      <div class="err" id="qpLE"></div>
+      <button class="pri" type="submit" id="qpLB">دخول</button>
+      <p class="mut">نفس حساب تطبيق أرشفة القيود (المدير: admin).</p>
+    </form>
+
+    <div id="qpMain" hidden>
+      <nav class="qp-tabs" id="qpTabs">
+        <button type="button" data-t="dash" class="on">📊 المتابعة</button>
+        <button type="button" data-t="regs">📚 القيود المرفوعة</button>
+        <button type="button" data-t="users">👥 حسابات المدخلين</button>
+      </nav>
+
+      <section id="qpT-dash"></section>
+
+      <section id="qpT-regs" hidden>
+        <div class="qp-card" id="qpRegList"></div>
+        <div class="qp-card" id="qpRegView" hidden>
+          <div class="qp-row"><button type="button" id="qpRegBack">› كل القيود</button><b id="qpRegName" style="flex:1"></b><a class="l" id="qpRegFolder" target="_blank" rel="noopener">فتح المجلد في Drive</a></div>
+          <div class="qp-row"><input type="search" id="qpStuQ" placeholder="بحث عن طالب"><span class="mut" id="qpStuN"></span></div>
+          <div class="sc"><table id="qpStu"></table></div>
+        </div>
+      </section>
+
+      <section id="qpT-users" hidden>
+        <form class="qp-card" id="qpUF" autocomplete="off">
+          <h3 id="qpUFT">إضافة مدخل بيانات جديد</h3>
+          <label>اسم المستخدم (إنجليزي بدون مسافات)<input id="qpUu" dir="ltr" autocapitalize="none" placeholder="ali.hassan"></label>
+          <label>الاسم الكامل<input id="qpUn" placeholder="علي حسن"></label>
+          <label>الصلاحية<select id="qpUr"><option value="موظف">مدخل بيانات (إضافة وتعديل)</option><option value="مدير">مدير (كل الصلاحيات)</option></select></label>
+          <label><span id="qpUpL">كلمة المرور (6 أحرف على الأقل)</span><input id="qpUp" dir="ltr"></label>
+          <label class="chk"><input type="checkbox" id="qpUa" checked> الحساب فعّال</label>
+          <div class="err" id="qpUE"></div>
+          <div class="qp-row"><button class="pri" type="submit">حفظ</button><button type="button" id="qpUC" hidden>إلغاء التعديل</button></div>
+        </form>
+        <div class="qp-card"><h3>الحسابات</h3><div class="sc"><table id="qpUL"></table></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const QAPI = 'https://script.google.com/macros/s/AKfycbzRI0B9bWHi4dxKUEN7uhsEC74nD7AwWfvuMKGo-vm9CDWwLp9LXSaAMR-kY9zkiNw_bw/exec';
+  const g = id => document.getElementById(id);
+  const e_ = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const say = m => (typeof toast === 'function' ? toast(m) : alert(m));
+  let tok = '', me = null, regs = [], stu = [], users = [], curReg = null, editU = null;
+  try { tok = localStorage.getItem('qtok') || ''; } catch (e) {}
+  const keep = v => { tok = v; try { localStorage.setItem('qtok', v); } catch (e) {} };
+
+  function call0(fn, ...args) {
+    return fetch(QAPI, { method: 'POST', credentials: 'omit', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
+      .then(r => { if (!r.ok) throw new Error('تعذّر الاتصال بخادم القيود (' + r.status + ')'); return r.json(); },
+            () => { throw new Error('تعذّر الاتصال بخادم القيود، تأكد من الإنترنت'); })
+      .then(j => { if (!j.ok) { const er = new Error(String(j.error).replace(/^.*AUTH:\s*/, '')); er.auth = /AUTH:/.test(j.error); throw er; } return j.data; });
+  }
+  const call = (fn, ...a) => call0(fn, tok, ...a).catch(er => { if (er.auth) { logout(); say(er.message); } throw er; });
+
+  g('qpEntry').href = QAPI;
+  function open() { g('qp').classList.add('on'); document.body.style.overflow = 'hidden'; tok ? start() : showLogin(); }
+  function close() { g('qp').classList.remove('on'); document.body.style.overflow = ''; }
+  g('qpX').onclick = close;
+  const btn = g('bQayd'); if (btn) btn.onclick = open;
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && g('qp').classList.contains('on')) close(); });
+
+  function showLogin() { g('qpLogin').hidden = false; g('qpMain').hidden = true; g('qpOut').hidden = true; g('qpWho').textContent = 'إدارة المدخلين ومتابعة القيود المرفوعة'; setTimeout(() => g('qpU').focus(), 50); }
+  function logout() { keep(''); me = null; showLogin(); }
+  g('qpOut').onclick = logout;
+
+  g('qpLogin').onsubmit = async ev => {
+    ev.preventDefault(); g('qpLE').textContent = ''; g('qpLB').disabled = true;
+    try { const r = await call0('login', g('qpU').value.trim(), g('qpP').value); keep(r.token); me = r.user; g('qpP').value = ''; start(); }
+    catch (er) { g('qpLE').textContent = er.message; }
+    finally { g('qpLB').disabled = false; }
+  };
+
+  async function start() {
+    g('qpLogin').hidden = true; g('qpMain').hidden = false; g('qpOut').hidden = false;
+    if (!me) { try { me = await call('me'); } catch (er) { return; } }
+    g('qpWho').textContent = '👤 ' + me.name + ' — ' + me.role;
+    document.querySelectorAll('#qpTabs [data-t="dash"],#qpTabs [data-t="users"]').forEach(b => b.hidden = !me.isAdmin);
+    tab(me.isAdmin ? 'dash' : 'regs');
+  }
+
+  g('qpTabs').onclick = ev => { const b = ev.target.closest('[data-t]'); if (b) tab(b.dataset.t); };
+  function tab(t) {
+    document.querySelectorAll('#qpTabs [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    ['dash', 'regs', 'users'].forEach(x => g('qpT-' + x).hidden = x !== t);
+    if (t === 'dash') loadDash();
+    if (t === 'regs') loadRegs();
+    if (t === 'users') loadUsers();
+  }
+  const loading = el => el.innerHTML = '<p class="mut">جارٍ التحميل…</p>';
+  const fail = (el, er) => el.innerHTML = '<p class="err">' + e_(er.message) + '</p>';
+
+  /* ---- المتابعة ---- */
+  async function loadDash() {
+    const el = g('qpT-dash'); loading(el);
+    try {
+      const d = await call('dashboard');
+      const mx = Math.max(1, ...d.days.map(x => x.count));
+      el.innerHTML =
+        '<div class="qp-row"><span class="mut" style="flex:1">آخر تحديث: ' + new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' }) + '</span><button type="button" id="qpDR">⟳ تحديث</button></div>' +
+        '<div class="qp-stats">' + [['عدد القيود', d.totals.registers], ['الطلاب المؤرشفون', d.totals.students], ['أُضيفوا اليوم', d.totals.today], ['الحسابات', d.totals.employees]]
+          .map(([l, v]) => '<div class="qp-stat"><span>' + l + '</span><b>' + v + '</b></div>').join('') + '</div>' +
+        '<div class="qp-card"><h3>الطلاب المضافون آخر 7 أيام</h3><div class="qp-bars">' + d.days.map(x => '<div><em>' + x.count + '</em><i style="height:' + Math.round(x.count / mx * 85) + '%"></i>' + e_(x.day) + '</div>').join('') + '</div></div>' +
+        '<div class="qp-card"><h3>إنجاز المدخلين</h3><div class="sc"><table><tr><th>الموظف</th><th class="n">اليوم</th><th class="n">7 أيام</th><th class="n">المجموع</th><th class="n">تعديلات</th><th>آخر نشاط</th></tr>' +
+          d.users.map(u => '<tr><td>' + e_(u.name) + '<div class="mut" dir="ltr" style="text-align:right">' + e_(u.username) + '</div></td><td class="n">' + u.today + '</td><td class="n">' + u.week + '</td><td class="n"><b>' + u.total + '</b></td><td class="n">' + u.edits + '</td><td class="mut">' + e_(u.last || '—') + '</td></tr>').join('') + '</table></div></div>' +
+        '<div class="qp-card"><h3>آخر العمليات</h3><div class="sc"><table><tr><th>الوقت</th><th>الموظف</th><th>العملية</th><th>القيد / الطالب</th></tr>' +
+          (d.recent.map(r => '<tr><td class="mut" style="white-space:nowrap">' + e_(r.time) + '</td><td>' + e_(r.user) + '</td><td>' + e_(r.action) + '</td><td>' + e_(r.reg) + (r.reg && r.student ? ' — ' : '') +
+            (r.url ? '<a class="l" target="_blank" rel="noopener" href="' + e_(r.url) + '">' + e_(r.student || 'فتح') + '</a>' : e_(r.student)) + '</td></tr>').join('') || '<tr><td colspan="4" class="mut">لا توجد عمليات بعد</td></tr>') + '</table></div></div>' +
+        '<div class="qp-row"><a class="l" target="_blank" rel="noopener" href="' + e_(d.sheetUrl) + '">فتح جدول القيود (Google Sheet)</a><a class="l" target="_blank" rel="noopener" href="' + e_(d.folderUrl) + '">فتح مجلد الأرشيف (Drive)</a></div>';
+      g('qpDR').onclick = loadDash;
+    } catch (er) { fail(el, er); }
+  }
+
+  /* ---- القيود ---- */
+  async function loadRegs() {
+    g('qpRegView').hidden = true; g('qpRegList').hidden = false;
+    const el = g('qpRegList'); loading(el);
+    try {
+      regs = await call('listRegisters');
+      el.innerHTML = '<h3>القيود المرفوعة (' + regs.length + ')</h3>' + (regs.length ?
+        '<div class="sc"><table><tr><th>القيد</th><th class="n">الطلاب</th><th>أنشأه</th><th></th></tr>' +
+        regs.map((r, i) => '<tr><td><a class="l" href="#" data-r="' + i + '">' + e_(r.name) + '</a></td><td class="n"><b>' + r.count + '</b></td><td class="mut">' + e_(r.by) + '<br>' + e_(r.created) + '</td><td><button type="button" data-r="' + i + '">عرض الطلاب</button></td></tr>').join('') + '</table></div>'
+        : '<p class="mut">لا توجد قيود بعد. يبدأ المدخلون بإنشاء القيود من تطبيق الإدخال.</p>');
+    } catch (er) { fail(el, er); }
+  }
+  g('qpRegList').onclick = ev => { const t = ev.target.closest('[data-r]'); if (!t) return; ev.preventDefault(); openReg(regs[+t.dataset.r]); };
+  g('qpRegBack').onclick = loadRegs;
+  async function openReg(r) {
+    curReg = r; g('qpRegList').hidden = true; g('qpRegView').hidden = false;
+    g('qpRegName').textContent = r.name; g('qpRegFolder').href = r.folder; g('qpStuQ').value = '';
+    loading(g('qpStu'));
+    try { stu = await call('getRegister', r.name); drawStu(); } catch (er) { fail(g('qpStu'), er); }
+  }
+  function drawStu() {
+    const q = g('qpStuQ').value.trim().toLowerCase();
+    const list = stu.filter(s => !q || s.student.toLowerCase().includes(q));
+    g('qpStuN').textContent = list.length + ' من ' + stu.length;
+    g('qpStu').innerHTML = '<tr><th class="n">ت</th><th>اسم الطالب</th><th class="n">صفحات</th><th>أدخله</th><th>آخر تعديل</th><th></th></tr>' +
+      (list.map(s => '<tr><td class="n">' + e_(s.seq) + '</td><td><a class="l" target="_blank" rel="noopener" href="' + e_(s.url) + '">' + e_(s.student) + '</a></td><td class="n">' + e_(s.pages) +
+        '</td><td class="mut">' + e_(s.by) + '<br>' + e_(s.created) + '</td><td class="mut">' + e_(s.editor) + '<br>' + e_(s.updated) + '</td><td style="white-space:nowrap"><a class="l" target="_blank" rel="noopener" href="' + e_(s.url) + '">PDF</a>' +
+        (me && me.isAdmin ? ' <button type="button" data-del="' + e_(s.fileId) + '" title="حذف">🗑️</button>' : '') + '</td></tr>').join('') || '<tr><td colspan="6" class="mut">لا يوجد طلاب</td></tr>');
+  }
+  g('qpStuQ').oninput = drawStu;
+  g('qpStu').onclick = async ev => {
+    const b = ev.target.closest('[data-del]'); if (!b) return;
+    const s = stu.find(x => x.fileId === b.dataset.del);
+    if (!s || !confirm('حذف قيد الطالب "' + s.student + '"؟ سيُنقل ملف PDF إلى سلة المهملات في Drive.')) return;
+    b.disabled = true;
+    try { await call('deleteStudent', curReg.name, s.fileId); stu = stu.filter(x => x !== s); drawStu(); say('تم الحذف'); }
+    catch (er) { say(er.message); b.disabled = false; }
+  };
+
+  /* ---- الحسابات ---- */
+  async function loadUsers() {
+    const el = g('qpUL'); loading(el);
+    try {
+      users = await call('listUsers');
+      el.innerHTML = '<tr><th>الاسم</th><th>اسم المستخدم</th><th>الصلاحية</th><th>آخر دخول</th><th></th></tr>' +
+        users.map((u, i) => '<tr><td>' + e_(u.name) + '</td><td dir="ltr" style="text-align:right">' + e_(u.username) + '</td><td><span class="tag' + (u.active ? '' : ' off') + '">' + (u.active ? e_(u.role) : 'موقوف') + '</span></td><td class="mut">' + e_(u.lastLogin || '—') + '</td><td><button type="button" data-u="' + i + '">تعديل</button></td></tr>').join('');
+    } catch (er) { fail(el, er); }
+  }
+  function formUser(u) {
+    editU = u; g('qpUE').textContent = '';
+    g('qpUFT').textContent = u ? 'تعديل حساب: ' + u.name : 'إضافة مدخل بيانات جديد';
+    g('qpUu').value = u ? u.username : ''; g('qpUu').disabled = !!u;
+    g('qpUn').value = u ? u.name : ''; g('qpUr').value = u ? u.role : 'موظف';
+    g('qpUa').checked = u ? u.active : true; g('qpUp').value = '';
+    g('qpUpL').textContent = u ? 'كلمة مرور جديدة (اتركها فارغة لعدم التغيير)' : 'كلمة المرور (6 أحرف على الأقل)';
+    g('qpUC').hidden = !u;
+    if (u) g('qpUF').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  g('qpUL').onclick = ev => { const b = ev.target.closest('[data-u]'); if (b) formUser(users[+b.dataset.u]); };
+  g('qpUC').onclick = () => formUser(null);
+  g('qpUF').onsubmit = async ev => {
+    ev.preventDefault(); g('qpUE').textContent = '';
+    const sb = g('qpUF').querySelector('[type=submit]'); sb.disabled = true;
+    try {
+      await call('saveUser', { isNew: !editU, username: g('qpUu').value, name: g('qpUn').value, role: g('qpUr').value, active: g('qpUa').checked, password: g('qpUp').value });
+      say(editU ? 'تم حفظ التعديل' : 'تم إنشاء الحساب: ' + g('qpUu').value.trim().toLowerCase());
+      formUser(null); loadUsers();
+    } catch (er) { g('qpUE').textContent = er.message; }
+    finally { sb.disabled = false; }
+  };
+})();
 </script>
 </body>
 </html>
