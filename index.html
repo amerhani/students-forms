@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>استمارات الطلاب</title>
+<title>إدارة متوسطة الباسقات</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -99,7 +99,7 @@ main{overflow:auto;padding:18px}
 #lg{max-height:70px;max-width:70px}
 .prog{height:8px;background:#e3e8ee;border-radius:9px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--pri);transition:width .2s}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#15202b;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:10}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#15202b;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:60}
 
 #printArea{display:none}
 #printArea .ctl{display:none}
@@ -163,7 +163,7 @@ main{overflow:auto;padding:18px}
   <h1>استمارات الطلاب<small id="sub">جارِ تحميل البيانات…</small></h1>
   <button id="bRef" title="جلب الطلاب الجدد من الجدول">تحديث</button>
   <button id="bSet">الترويسة</button> <button id="bPin">تغيير الرمز</button> <button id="bOut">خروج</button>
-  <button type="button" class="lnk" id="bQayd" title="إدارة حسابات المدخلين ومتابعة القيود المرفوعة">📁 القيود</button>
+  <button type="button" class="lnk" id="bHome" title="الرجوع إلى الواجهة الرئيسية">🏠 الرئيسية</button>
   <button id="bAll">طباعة القائمة</button>
   <button id="bPrint" class="pri">طباعة الطالب</button>
 </header>
@@ -812,6 +812,50 @@ start();
 }
 </script>
 
+<!-- ================= الواجهة الرئيسية: إدارة متوسطة الباسقات =================
+     كل قسم جديد = زر (بطاقة) هنا يفتح واجهته الخاصة، وفي واجهته زر "🏠 الرئيسية" للرجوع. -->
+<style>
+.home{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:none}
+.home.on{display:block}
+.home-top{display:flex;align-items:center;gap:10px;padding:16px;background:var(--pri);color:#fff}
+.home-top h1{margin:0;font-size:22px;font-weight:800;flex:1}
+.home-top small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:2px}
+.home-top button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.home-grid{max-width:900px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tile{display:flex;align-items:center;gap:14px;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:96px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tile:hover,.tile:focus-visible{border-color:var(--pri);box-shadow:0 4px 14px rgba(11,92,138,.15)}
+.tile .ic{font-size:30px;width:56px;height:56px;border-radius:14px;background:var(--pri2);display:grid;place-items:center;flex:none}
+.tile b{display:block;font-size:18px;color:var(--ink)}
+.tile span{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:4px}
+</style>
+<div class="home on" id="home" aria-label="الواجهة الرئيسية">
+  <div class="home-top">
+    <h1>إدارة متوسطة الباسقات<small>اختر القسم</small></h1>
+    <button type="button" id="hOut">خروج</button>
+  </div>
+  <div class="home-grid" id="homeGrid">
+    <button type="button" class="tile" data-go="forms"><span class="ic">📋</span><span><b>استمارات الطلاب</b><span>عرض وطباعة استمارات الطلاب والموظفين</span></span></button>
+    <button type="button" class="tile" data-go="qayd"><span class="ic">📁</span><span><b>أرشفة القيود</b><span>متابعة القيود المرفوعة وحسابات المدخلين</span></span></button>
+    <!-- أضف الأقسام الجديدة هنا بنفس الشكل -->
+  </div>
+</div>
+<script>
+(function(){
+  const home = document.getElementById('home');
+  const showHome = () => { home.classList.add('on'); document.title = 'إدارة متوسطة الباسقات'; window.scrollTo(0, 0); };
+  const hideHome = () => home.classList.remove('on');
+  // كل قسم: اسمه ← دالة تفتحه. لإضافة قسم جديد أضف سطراً هنا وبطاقة في homeGrid.
+  const MODULES = {
+    forms: () => { hideHome(); document.title = 'استمارات الطلاب'; },
+    qayd: () => { if (window.openQayd) window.openQayd(); }
+  };
+  document.getElementById('homeGrid').onclick = e => { const t = e.target.closest('[data-go]'); if (t && MODULES[t.dataset.go]) MODULES[t.dataset.go](); };
+  document.getElementById('bHome').onclick = showHome;
+  document.getElementById('hOut').onclick = () => document.getElementById('bOut').click();
+  window.showHome = showHome;
+})();
+</script>
+
 <!-- ================= قسم أرشفة القيود (مرتبط بتطبيق أرشفة القيود) ================= -->
 <style>
 .qp{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;display:none}
@@ -854,7 +898,7 @@ start();
     <b>📁 أرشفة القيود<small id="qpWho">إدارة المدخلين ومتابعة القيود المرفوعة</small></b>
     <a class="y" id="qpEntry" target="_blank" rel="noopener">📷 تطبيق الإدخال</a>
     <button type="button" id="qpOut" hidden>خروج من القيود</button>
-    <button type="button" id="qpX">رجوع ✕</button>
+    <button type="button" id="qpX">🏠 الرئيسية</button>
   </div>
   <div class="qp-in">
     <form class="qp-card" id="qpLogin" autocomplete="on" style="max-width:440px;margin:30px auto">
@@ -938,7 +982,7 @@ start();
   const sOut = g('bOut'); if (sOut) sOut.addEventListener('click', () => { keep(''); me = null; });
   function close() { g('qp').classList.remove('on'); document.body.style.overflow = ''; }
   g('qpX').onclick = close;
-  const btn = g('bQayd'); if (btn) btn.onclick = open;
+  window.openQayd = open;
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && g('qp').classList.contains('on')) close(); });
 
   function showLogin() { g('qpLogin').hidden = false; g('qpMain').hidden = true; g('qpOut').hidden = true; g('qpWho').textContent = 'إدارة المدخلين ومتابعة القيود المرفوعة'; setTimeout(() => g('qpU').focus(), 50); }
