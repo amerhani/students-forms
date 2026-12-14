@@ -975,7 +975,7 @@ start();
 .qp-top b{font-size:19px;flex:1 1 auto}
 .qp-top small{display:block;font-weight:400;font-size:12px;opacity:.85}
 .qp-top button,.qp-top a{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:600;min-height:42px;display:inline-flex;align-items:center}
-.qp-top a.y{background:#fde68a;color:#1f2937;border-color:#fde68a}
+.qp-top .y{background:#fde68a;color:#1f2937;border-color:#fde68a}
 .qp-in{max-width:980px;margin:0 auto;padding:14px 16px 40px}
 .qp-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 .qp-card h3{margin:0 0 10px;font-size:16px;color:var(--muted)}
@@ -1008,7 +1008,7 @@ start();
   <div class="qp-top">
     <button type="button" id="qpBack">→ رجوع</button>
     <b>📁 أرشفة القيود<small id="qpWho">إدارة المدخلين ومتابعة القيود المرفوعة</small></b>
-    <a class="y" id="qpEntry" target="_blank" rel="noopener">📷 تطبيق الإدخال</a>
+    <button type="button" class="y" id="qpEntry">📷 إدخال القيود</button>
     <button type="button" id="qpOut" hidden>خروج من القيود</button>
     <button type="button" id="qpX">🏠 الرئيسية</button>
   </div>
@@ -1077,7 +1077,7 @@ start();
   }
   const call = (fn, ...a) => call0(fn, tok, ...a).catch(er => { if (er.auth) { logout(); say(er.message); } throw er; });
 
-  g('qpEntry').href = QAPI;
+  g('qpEntry').onclick = () => window.openEntry && window.openEntry({ fromPanel: true, token: tok, user: me });
   function open() {
     g('qp').classList.add('on'); document.body.style.overflow = 'hidden';
     const st = schoolTok();
@@ -1226,6 +1226,292 @@ start();
     } catch (er) { g('qpUE').textContent = er.message; }
     finally { sb.disabled = false; }
   };
+})();
+</script>
+
+<!-- ================= إدخال القيود (للمدخلين) — يعمل داخل تطبيق المدرسة بدون صفحات Google =================
+     يُفتح من قسم القيود بزر "📷 إدخال القيود"، أو مباشرة للموظفين بالرابط: ...students-forms/?entry -->
+<style>
+.qe{position:fixed;inset:0;z-index:45;background:#f3f5f8;overflow:auto;display:none;font-family:Tajawal,system-ui,sans-serif;color:#14202b}
+.qe.on{display:block}
+.qe button{font-family:inherit}
+.qe-top{position:sticky;top:0;z-index:2;background:var(--pri);color:#fff;display:flex;align-items:center;gap:8px;padding:12px 14px}
+.qe-top h1{margin:0;font-size:18px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qe-top small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.qe-top button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;min-height:42px;padding:6px 12px;font-weight:700}
+.qe-in{max-width:760px;margin:0 auto;padding:14px 14px 110px}
+.qe-v{display:none}.qe-v.on{display:block}
+.qe-card{background:#fff;border:1px solid #e3e8ee;border-radius:16px;padding:16px;margin-bottom:12px}
+.qe h2{font-size:14px;color:#5b6876;margin:16px 2px 8px}
+.qe label{display:block;font-size:14px;color:#5b6876;margin:10px 0 6px}
+.qe input[type=text],.qe input[type=search],.qe input[type=password]{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d5dbe3;border-radius:12px;font-size:17px;background:#fff;font-family:inherit}
+.qe-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:12px;border:0;font-size:16px;font-weight:700;margin-top:10px;min-height:48px}
+.qe-pri{background:var(--pri);color:#fff}.qe-sec{background:#e6f1f8;color:var(--pri)}.qe-ok{background:#17794a;color:#fff}.qe-ghost{background:#fff;color:#5b6876;border:1px solid #d5dbe3}
+.qe-item{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e3e8ee;border-radius:14px;padding:12px;margin-bottom:8px;width:100%;text-align:right;min-height:64px;box-sizing:border-box}
+.qe-item .n{min-width:36px;height:36px;padding:0 6px;border-radius:18px;background:#e6f1f8;color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;box-sizing:border-box}
+.qe-item .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.qe-item b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qe-item .tx span{font-size:12px;color:#5b6876}
+.qe-item a{font-size:13px;color:var(--pri);text-decoration:none;border:1px solid #e3e8ee;padding:7px 10px;border-radius:10px;font-weight:700}
+.qe-bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}.qe-bar input{flex:1}
+.qe-bar button{border:1px solid #d5dbe3;background:#fff;border-radius:12px;min-height:46px;padding:0 14px}
+.qe-mut{color:#5b6876;font-size:13px}
+.qe-err{color:#c2410c;font-weight:700;font-size:14px;margin-top:8px}
+.qe-warn{background:#fff6e5;color:#9a5b00;border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
+.qe-empty{text-align:center;color:#5b6876;padding:28px 10px}
+.qe-fab{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:732px;padding:15px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-size:17px;font-weight:800;box-shadow:0 6px 18px rgba(11,92,138,.35);z-index:3}
+.qe-pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.qe-pg{background:#fff;border:1px solid #e3e8ee;border-radius:12px;overflow:hidden}
+.qe-pg img{display:block;width:100%;height:170px;object-fit:contain;background:#eef0f4}
+.qe-pg div{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;font-size:13px}
+.qe-pg button{border:0;background:none;font-size:18px;min-height:40px;min-width:40px}
+.qe-busy{position:fixed;inset:0;z-index:50;background:rgba(20,25,35,.55);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:12px}
+.qe-busy.on{display:flex}
+.qe-spin{width:44px;height:44px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:qeS 1s linear infinite}
+@keyframes qeS{to{transform:rotate(360deg)}}
+</style>
+
+<div class="qe" id="qe" role="dialog" aria-label="إدخال القيود">
+  <div class="qe-top">
+    <button type="button" id="qeBack" hidden>→ رجوع</button>
+    <h1><span id="qeTitle">إدخال القيود</span><small id="qeWho"></small></h1>
+    <button type="button" id="qeMenu" hidden>القائمة</button>
+  </div>
+  <div class="qe-in">
+    <!-- الدخول -->
+    <form class="qe-v qe-card" id="qeVLogin" style="max-width:440px;margin:24px auto" autocomplete="on">
+      <h2 style="margin-top:0">الدخول لإدخال القيود</h2>
+      <label for="qeU">اسم المستخدم</label><input type="text" id="qeU" dir="ltr" autocapitalize="none" autocomplete="username">
+      <label for="qeP">كلمة المرور</label><input type="password" id="qeP" dir="ltr" autocomplete="current-password">
+      <div class="qe-err" id="qeLE"></div>
+      <button type="submit" class="qe-btn qe-pri" id="qeLB">دخول</button>
+      <p class="qe-mut">اسم المستخدم وكلمة المرور يعطيك إياها مدير المدرسة.</p>
+    </form>
+
+    <!-- القائمة -->
+    <div class="qe-v" id="qeVMenu">
+      <div class="qe-card">
+        <div class="qe-mut" id="qeMeInfo"></div>
+        <button type="button" class="qe-btn qe-sec" id="qeGoRegs">القيود</button>
+        <button type="button" class="qe-btn qe-sec" id="qeGoPass">تغيير كلمة المرور</button>
+        <button type="button" class="qe-btn qe-ghost" id="qeLogout">تسجيل الخروج</button>
+        <button type="button" class="qe-btn qe-ghost" id="qeClose" hidden>إغلاق الإدخال</button>
+      </div>
+    </div>
+
+    <!-- القيود -->
+    <div class="qe-v" id="qeVRegs">
+      <div class="qe-card">
+        <label for="qeNewReg" style="margin-top:0">إنشاء قيد جديد</label>
+        <input type="text" id="qeNewReg" placeholder="مثال: قيد المرحلة الأولى 2024-2025">
+        <button type="button" class="qe-btn qe-pri" id="qeCreate">إنشاء القيد</button>
+      </div>
+      <h2>اختر قيداً لمتابعة الإضافة عليه</h2>
+      <div class="qe-bar"><input type="search" id="qeRegQ" placeholder="بحث عن قيد"><button type="button" id="qeRegR" aria-label="تحديث">تحديث</button></div>
+      <div id="qeRegList"></div>
+    </div>
+
+    <!-- طلاب القيد -->
+    <div class="qe-v" id="qeVReg">
+      <div class="qe-bar"><input type="search" id="qeStuQ" placeholder="بحث عن طالب"><button type="button" id="qeStuR">تحديث</button></div>
+      <p class="qe-mut" id="qeStuN"></p>
+      <div id="qeStuList"></div>
+      <button type="button" class="qe-fab" id="qeAdd">＋ إضافة طالب</button>
+    </div>
+
+    <!-- إضافة / تعديل -->
+    <div class="qe-v" id="qeVEdit">
+      <div class="qe-card">
+        <label for="qeName" style="margin-top:0">اسم الطالب</label>
+        <input type="text" id="qeName" placeholder="الاسم الرباعي" autocomplete="off">
+        <div class="qe-warn" id="qeDup" hidden>يوجد طالب بنفس الاسم في هذا القيد.</div>
+        <div class="qe-mut" id="qeExist" style="margin-top:10px" hidden>الملف الحالي: <a id="qeExistA" target="_blank" rel="noopener">عرض PDF</a><br>التقاط صور جديدة يستبدل الملف الحالي. لتغيير الاسم فقط اضغط حفظ بدون صور.</div>
+        <button type="button" class="qe-btn qe-pri" id="qeCam">التقاط صورة القيد</button>
+        <button type="button" class="qe-btn qe-sec" id="qeGal">اختيار من المعرض</button>
+        <input type="file" id="qeFCam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="qeFGal" accept="image/*" multiple hidden>
+      </div>
+      <div class="qe-pages" id="qePages"></div>
+      <button type="button" class="qe-btn qe-ok" id="qeSave">حفظ PDF والانتقال للطالب التالي</button>
+    </div>
+
+    <!-- كلمة المرور -->
+    <div class="qe-v qe-card" id="qeVPass">
+      <label for="qePO" style="margin-top:0">كلمة المرور الحالية</label><input type="password" id="qePO" dir="ltr" autocomplete="current-password">
+      <label for="qePN">كلمة المرور الجديدة (6 أحرف على الأقل)</label><input type="password" id="qePN" dir="ltr" autocomplete="new-password">
+      <button type="button" class="qe-btn qe-ok" id="qePS">حفظ</button>
+    </div>
+  </div>
+</div>
+<div class="qe-busy" id="qeBusy"><div class="qe-spin"></div><p id="qeBusyM">جارٍ العمل…</p></div>
+
+<script>
+(function(){
+  const QAPI = 'https://script.google.com/macros/s/AKfycbzRI0B9bWHi4dxKUEN7uhsEC74nD7AwWfvuMKGo-vm9CDWwLp9LXSaAMR-kY9zkiNw_bw/exec';
+  const JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  const g = id => document.getElementById(id);
+  const e_ = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const say = m => (window.SCH && SCH.toast ? SCH.toast(m) : alert(m));
+  const st = { tok: '', me: null, view: '', stack: [], reg: '', stu: [], regs: [], edit: null, pages: [], fromPanel: false };
+  try { st.tok = localStorage.getItem('qetok') || ''; } catch (e) {}
+  const keep = v => { st.tok = v; try { localStorage.setItem('qetok', v); } catch (e) {} };
+
+  function call(fn, ...args) {
+    return fetch(QAPI, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
+      .then(r => { if (!r.ok) throw new Error('تعذّر الاتصال بالخادم (' + r.status + ')'); return r.json(); }, () => { throw new Error('تعذّر الاتصال بالخادم، تأكد من الإنترنت'); })
+      .then(j => {
+        if (j.ok) return j.data;
+        const msg = String(j.error || '');
+        if (/AUTH:/.test(msg)) { logout(true); throw new Error(msg.replace(/^.*AUTH:\s*/, '')); }
+        if (/غير معروفة/.test(msg)) throw new Error('الإدخال من داخل التطبيق لم يُفعّل بعد على الخادم.');
+        throw new Error(msg);
+      });
+  }
+  const api = (fn, ...a) => call(fn, st.tok, ...a);
+  function busy(on, m) { g('qeBusy').classList.toggle('on', on); if (m) g('qeBusyM').textContent = m; }
+  async function run(m, fn) { busy(true, m); try { return await fn(); } catch (er) { say(er.message); } finally { busy(false); } }
+
+  /* ---- التنقل ---- */
+  const TT = { qeVLogin: 'إدخال القيود', qeVMenu: 'القائمة', qeVRegs: 'القيود', qeVPass: 'تغيير كلمة المرور' };
+  function show(v, mode) {
+    if (mode === 'push' && st.view && st.view !== v) st.stack.push(st.view);
+    if (mode === 'root') st.stack = [];
+    st.view = v;
+    document.querySelectorAll('#qe .qe-v').forEach(x => x.classList.toggle('on', x.id === v));
+    g('qeBack').hidden = !(st.stack.length || st.fromPanel);
+    g('qeMenu').hidden = !st.tok || v === 'qeVMenu';
+    g('qeTitle').textContent = v === 'qeVReg' ? st.reg : v === 'qeVEdit' ? (st.edit ? 'تعديل طالب' : 'إضافة طالب') : (TT[v] || 'إدخال القيود');
+    g('qeWho').textContent = st.me ? st.me.name : '';
+    g('qe').scrollTop = 0;
+  }
+  function back() {
+    if (st.view === 'qeVEdit' && st.pages.length && !confirm('لديك صور غير محفوظة. هل تريد الرجوع وتركها؟')) return;
+    if (st.view === 'qeVEdit') { resetEdit(); refreshStu(); }
+    const p = st.stack.pop();
+    if (!p) return close();
+    if (p === 'qeVRegs') loadRegs();
+    show(p, 'replace');
+  }
+  g('qeBack').onclick = back;
+  g('qeMenu').onclick = () => { g('qeMeInfo').textContent = st.me ? st.me.name + ' (' + st.me.username + ') — ' + st.me.role : ''; g('qeClose').hidden = !st.fromPanel; show('qeVMenu', 'push'); };
+  g('qeGoRegs').onclick = () => { loadRegs(); show('qeVRegs', 'root'); };
+  g('qeGoPass').onclick = () => { g('qePO').value = ''; g('qePN').value = ''; st.stack = ['qeVRegs']; show('qeVPass', 'replace'); };
+  g('qeClose').onclick = close;
+
+  function open(opts) {
+    st.fromPanel = !!(opts && opts.fromPanel);
+    if (opts && opts.token && !st.tok) { keep(opts.token); st.me = opts.user || null; }
+    g('qe').classList.add('on'); document.body.style.overflow = 'hidden';
+    if (!st.tok) return show('qeVLogin', 'root');
+    loadRegs(); show('qeVRegs', 'root');
+    if (!st.me) api('me').then(u => { st.me = u; show(st.view, 'replace'); }).catch(() => {});
+  }
+  function close() { g('qe').classList.remove('on'); document.body.style.overflow = ''; }
+  function logout(expired) { keep(''); st.me = null; show('qeVLogin', 'root'); if (!expired) say('تم تسجيل الخروج'); }
+  g('qeLogout').onclick = () => logout(false);
+
+  g('qeVLogin').onsubmit = async ev => {
+    ev.preventDefault(); g('qeLE').textContent = ''; g('qeLB').disabled = true;
+    try { const r = await call('login', g('qeU').value.trim(), g('qeP').value); keep(r.token); st.me = r.user; g('qeP').value = ''; say('أهلاً ' + r.user.name); loadRegs(); show('qeVRegs', 'root'); }
+    catch (er) { g('qeLE').textContent = er.message; }
+    finally { g('qeLB').disabled = false; }
+  };
+  g('qePS').onclick = () => run('جارٍ الحفظ…', async () => { await api('changePassword', g('qePO').value, g('qePN').value); say('تم تغيير كلمة المرور. ادخل من جديد'); logout(true); });
+
+  /* ---- القيود ---- */
+  async function loadRegs() {
+    g('qeRegList').innerHTML = '<div class="qe-empty">جارٍ التحميل…</div>';
+    try { st.regs = await api('listRegisters'); drawRegs(); } catch (er) { g('qeRegList').innerHTML = '<div class="qe-empty">' + e_(er.message) + '</div>'; }
+  }
+  function drawRegs() {
+    const q = norm(g('qeRegQ').value), l = st.regs.filter(r => !q || norm(r.name).includes(q));
+    g('qeRegList').innerHTML = l.length ? l.map(r => `<button type="button" class="qe-item" data-reg="${e_(r.name)}"><span class="n">${r.count}</span><span class="tx"><b>${e_(r.name)}</b><span>${r.count} طالب · أُنشئ ${e_(r.created)}</span></span></button>`).join('') : '<div class="qe-empty">لا توجد قيود بعد. أنشئ قيداً جديداً من الأعلى.</div>';
+  }
+  g('qeRegList').onclick = e => { const b = e.target.closest('[data-reg]'); if (b) openReg(b.dataset.reg); };
+  g('qeRegQ').oninput = drawRegs; g('qeRegR').onclick = loadRegs;
+  g('qeCreate').onclick = () => run('جارٍ إنشاء القيد…', async () => {
+    const n = g('qeNewReg').value.trim(); if (!n) throw new Error('اكتب اسم القيد');
+    const r = await api('createRegister', n); g('qeNewReg').value = ''; say('تم إنشاء القيد'); openReg(r.name);
+  });
+
+  /* ---- طلاب القيد ---- */
+  function openReg(name) { st.reg = name; st.stu = []; g('qeStuQ').value = ''; g('qeStuList').innerHTML = '<div class="qe-empty">جارٍ التحميل…</div>'; show('qeVReg', 'push'); refreshStu(); }
+  async function refreshStu() { try { st.stu = await api('getRegister', st.reg); drawStu(); } catch (er) { say(er.message); } }
+  function drawStu() {
+    const q = norm(g('qeStuQ').value), l = st.stu.filter(s => !q || norm(s.student).includes(q)).slice().reverse();
+    g('qeStuN').textContent = 'عدد الطلاب: ' + st.stu.length + (q ? ' · النتائج: ' + l.length : '');
+    g('qeStuList').innerHTML = l.length ? l.map(s => `<div class="qe-item"><span class="n">${e_(s.seq)}</span><button type="button" class="tx" data-f="${e_(s.fileId)}" style="border:0;background:none;text-align:right;padding:0"><b>${e_(s.student)}</b><span>${e_(s.pages)} صفحة · ${e_(s.updated || s.created)} · ${e_(s.editor || s.by)}</span></button><a href="${e_(s.url)}" target="_blank" rel="noopener">PDF</a></div>`).join('') : '<div class="qe-empty">' + (q ? 'لا توجد نتائج' : 'لا يوجد طلاب بعد. اضغط "إضافة طالب".') + '</div>';
+  }
+  g('qeStuList').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const s = st.stu.find(x => x.fileId === b.dataset.f); if (s) openEdit(s); };
+  g('qeStuQ').oninput = drawStu; g('qeStuR').onclick = refreshStu;
+  g('qeAdd').onclick = () => openEdit(null);
+
+  /* ---- إضافة / تعديل ---- */
+  function resetEdit() { st.pages.forEach(p => URL.revokeObjectURL(p.url)); st.pages = []; st.edit = null; g('qePages').innerHTML = ''; g('qeName').value = ''; g('qeDup').hidden = true; }
+  function openEdit(s, replace) {
+    resetEdit(); st.edit = s; g('qeName').value = s ? s.student : '';
+    g('qeExist').hidden = !s; if (s) g('qeExistA').href = s.url;
+    g('qeSave').textContent = s ? 'حفظ التعديل' : 'حفظ PDF والانتقال للطالب التالي';
+    camLabel(); show('qeVEdit', replace ? 'replace' : 'push'); setTimeout(() => g('qeName').focus(), 50);
+  }
+  const isDup = n => { const k = norm(n); return !!k && st.stu.some(s => norm(s.student) === k && (!st.edit || s.fileId !== st.edit.fileId)); };
+  g('qeName').oninput = () => g('qeDup').hidden = !isDup(g('qeName').value);
+  g('qeName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); g('qeCam').click(); } };
+  const camLabel = () => g('qeCam').textContent = st.pages.length ? 'إضافة صفحة أخرى (وجه ثاني)' : 'التقاط صورة القيد';
+  const needName = () => { if (!g('qeName').value.trim()) { say('اكتب اسم الطالب أولاً'); g('qeName').focus(); return true; } return false; };
+  g('qeCam').onclick = () => { if (!needName()) g('qeFCam').click(); };
+  g('qeGal').onclick = () => { if (!needName()) g('qeFGal').click(); };
+  g('qeFCam').onchange = e => addFiles(e.target); g('qeFGal').onchange = e => addFiles(e.target);
+  async function addFiles(inp) {
+    const fs = [...inp.files]; inp.value = ''; if (!fs.length) return;
+    await run('جارٍ تجهيز الصورة…', async () => {
+      for (const f of fs) { const url = URL.createObjectURL(f); const img = new Image(); img.src = url; await img.decode(); const p = { img, url, rot: 0 }; render(p); st.pages.push(p); }
+      drawPages(); camLabel();
+    });
+  }
+  function render(p) {
+    let w = p.img.naturalWidth, h = p.img.naturalHeight; const s = Math.min(1, 2800 / Math.max(w, h)); w = Math.round(w * s); h = Math.round(h * s);
+    const side = p.rot % 180 !== 0, c = document.createElement('canvas'); c.width = side ? h : w; c.height = side ? w : h;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.translate(c.width / 2, c.height / 2); x.rotate(p.rot * Math.PI / 180); x.drawImage(p.img, -w / 2, -h / 2, w, h);
+    p.data = c.toDataURL('image/jpeg', 0.82); p.w = c.width; p.h = c.height;
+  }
+  function drawPages() {
+    g('qePages').innerHTML = st.pages.map((p, i) => `<div class="qe-pg"><img src="${p.data}" alt="صفحة ${i + 1}"><div><button type="button" data-a="rot" data-i="${i}" aria-label="تدوير">⟳</button><span>صفحة ${i + 1}</span><button type="button" data-a="del" data-i="${i}" aria-label="حذف">✕</button></div></div>`).join('');
+  }
+  g('qePages').onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.dataset.i, p = st.pages[i];
+    if (b.dataset.a === 'rot') { p.rot = (p.rot + 90) % 360; render(p); } else { URL.revokeObjectURL(p.url); st.pages.splice(i, 1); }
+    drawPages(); camLabel();
+  };
+  function loadJsPdf() {
+    if (window.jspdf) return Promise.resolve();
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = JSPDF; s.onload = res; s.onerror = () => rej(new Error('تعذر تحميل مكتبة PDF، تأكد من الإنترنت')); document.head.appendChild(s); });
+  }
+  function buildPdf() {
+    const { jsPDF } = window.jspdf; let doc;
+    st.pages.forEach((p, i) => { const k = 1587 / Math.max(p.w, p.h), pw = p.w * k, ph = p.h * k, o = pw > ph ? 'l' : 'p';
+      if (i === 0) doc = new jsPDF({ orientation: o, unit: 'pt', format: [pw, ph], compress: true }); else doc.addPage([pw, ph], o);
+      doc.addImage(p.data, 'JPEG', 0, 0, pw, ph, undefined, 'FAST'); });
+    return doc.output('datauristring').split(',')[1];
+  }
+  g('qeSave').onclick = () => run('جارٍ حفظ الملف…', async () => {
+    const name = g('qeName').value.trim(); if (!name) throw new Error('اكتب اسم الطالب');
+    const ed = st.edit; if (!ed && !st.pages.length) throw new Error('التقط صورة القيد أولاً');
+    const pl = { register: st.reg, student: name, force: false };
+    if (st.pages.length) { busy(true, 'جارٍ إنشاء PDF…'); await loadJsPdf(); pl.pdf = buildPdf(); pl.pages = st.pages.length; }
+    if (ed && !pl.pdf && name === ed.student) { back(); return; }
+    busy(true, 'جارٍ الرفع…'); const fn = ed ? 'updateStudent' : 'saveStudent'; if (ed) pl.fileId = ed.fileId;
+    let r = await api(fn, pl);
+    if (r && r.duplicate) { busy(false); if (!confirm('يوجد طالب باسم "' + name + '" في هذا القيد.\nهل تريد الحفظ على أي حال؟')) return; busy(true, 'جارٍ الرفع…'); pl.force = true; r = await api(fn, pl); }
+    say('تم حفظ: ' + name);
+    if (ed) { st.pages = []; back(); }
+    else { st.stu.push({ seq: r.seq, student: name, url: r.url, fileId: r.fileId, pages: pl.pages, by: st.me ? st.me.name : '', created: 'الآن' }); openEdit(null, true); }
+  });
+
+  window.openEntry = open;
+  // رابط مباشر للموظفين: ?entry أو #entry
+  if (/[?&#]entry\b/.test(location.search + location.hash)) setTimeout(() => open(), 0);
 })();
 </script>
 </body>
