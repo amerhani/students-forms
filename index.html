@@ -90,7 +90,7 @@ main{overflow:auto;padding:18px}
 .ld{animation:pl 1.2s infinite alternate}
 @keyframes pl{from{opacity:.4}to{opacity:1}}
 
-.ov{position:fixed;inset:0;background:rgba(10,20,30,.5);display:none;place-items:center;z-index:9;padding:16px}
+.ov{position:fixed;inset:0;background:rgba(10,20,30,.5);display:none;place-items:center;z-index:35;padding:16px}
 .ov.on{display:grid}
 .dlg{background:#fff;border-radius:14px;padding:18px;width:min(460px,100%);display:grid;gap:10px;max-height:90vh;overflow:auto}
 .dlg h3{margin:0;font-size:18px}
@@ -160,14 +160,15 @@ main{overflow:auto;padding:18px}
 <body>
 
 <header class="bar">
-  <h1>استمارات الطلاب<small id="sub">جارِ تحميل البيانات…</small></h1>
+  <button type="button" id="bBack" title="رجوع">→ رجوع</button>
+  <h1><span id="fTitle">استمارات الطلاب</span><small id="sub">جارِ تحميل البيانات…</small></h1>
   <button id="bRef" title="جلب الطلاب الجدد من الجدول">تحديث</button>
-  <button id="bSet">الترويسة</button> <button id="bPin">تغيير الرمز</button> <button id="bOut">خروج</button>
+  <button id="bSet" hidden>الترويسة</button> <button id="bPin" hidden>تغيير الرمز</button> <button id="bOut" hidden>خروج</button>
   <button type="button" class="lnk" id="bHome" title="الرجوع إلى الواجهة الرئيسية">🏠 الرئيسية</button>
   <button id="bAll">طباعة القائمة</button>
   <button id="bPrint" class="pri">طباعة الطالب</button>
 </header>
-<nav class="tabs" id="tabs" aria-label="القوائم"></nav>
+<nav class="tabs" id="tabs" aria-label="القوائم" hidden></nav>
 
 <div class="app">
   <aside>
@@ -813,46 +814,109 @@ start();
 </script>
 
 <!-- ================= الواجهة الرئيسية: إدارة متوسطة الباسقات =================
-     كل قسم جديد = زر (بطاقة) هنا يفتح واجهته الخاصة، وفي واجهته زر "🏠 الرئيسية" للرجوع. -->
+     الصفحة الرئيسية تجمع كل الأزرار. كل زر يفتح صفحة خاصة بيه، وفي كل صفحة زر "رجوع" وزر "🏠 الرئيسية".
+     لإضافة قسم جديد: أضف عنصراً في EXTRA (أو بطاقة في renderHome) ودالة تفتح صفحته. -->
 <style>
 .home{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:none}
 .home.on{display:block}
-.home-top{display:flex;align-items:center;gap:10px;padding:16px;background:var(--pri);color:#fff}
+.home-top{display:flex;align-items:center;gap:14px;padding:18px 16px;background:var(--pri);color:#fff}
+.home-top img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;flex:none}
 .home-top h1{margin:0;font-size:22px;font-weight:800;flex:1}
-.home-top small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:2px}
+.home-top small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:3px}
 .home-top button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
-.home-grid{max-width:900px;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.tile{display:flex;align-items:center;gap:14px;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;min-height:96px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.home-in{max-width:920px;margin:0 auto;padding:6px 16px 40px}
+.home-in h2{font-size:15px;color:var(--muted);margin:20px 4px 10px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 10px;min-height:120px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .tile:hover,.tile:focus-visible{border-color:var(--pri);box-shadow:0 4px 14px rgba(11,92,138,.15)}
-.tile .ic{font-size:30px;width:56px;height:56px;border-radius:14px;background:var(--pri2);display:grid;place-items:center;flex:none}
-.tile b{display:block;font-size:18px;color:var(--ink)}
-.tile span{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:4px}
+.tile .ic{font-size:30px;width:56px;height:56px;border-radius:14px;background:var(--pri2);display:grid;place-items:center}
+.tile b{font-size:16px;color:var(--ink);line-height:1.4}
+.tile.add{border-style:dashed;background:transparent}
+.tile .x{position:absolute;top:6px;left:8px;font-size:14px;color:var(--muted);padding:4px 6px;border-radius:8px}
+.tile .x:hover{background:#fde2e2;color:#b91c1c}
 </style>
-<div class="home on" id="home" aria-label="الواجهة الرئيسية">
+<div class="home on" id="home" aria-label="الصفحة الرئيسية">
   <div class="home-top">
-    <h1>إدارة متوسطة الباسقات<small>اختر القسم</small></h1>
+    <img id="hLogo" alt="" hidden>
+    <h1>إدارة متوسطة الباسقات<small id="hSub">اختر القسم المطلوب</small></h1>
     <button type="button" id="hOut">خروج</button>
   </div>
-  <div class="home-grid" id="homeGrid">
-    <button type="button" class="tile" data-go="forms"><span class="ic">📋</span><span><b>استمارات الطلاب</b><span>عرض وطباعة استمارات الطلاب والموظفين</span></span></button>
-    <button type="button" class="tile" data-go="qayd"><span class="ic">📁</span><span><b>أرشفة القيود</b><span>متابعة القيود المرفوعة وحسابات المدخلين</span></span></button>
-    <!-- أضف الأقسام الجديدة هنا بنفس الشكل -->
+  <div class="home-in">
+    <h2>القوائم والاستمارات</h2>
+    <div class="home-grid" id="hLists"><p class="count">جارِ التحميل…</p></div>
+    <h2>الأقسام</h2>
+    <div class="home-grid" id="hMods"></div>
+    <h2>الإعدادات</h2>
+    <div class="home-grid" id="hSet"></div>
   </div>
 </div>
 <script>
 (function(){
-  const home = document.getElementById('home');
-  const showHome = () => { home.classList.add('on'); document.title = 'إدارة متوسطة الباسقات'; window.scrollTo(0, 0); };
-  const hideHome = () => home.classList.remove('on');
-  // كل قسم: اسمه ← دالة تفتحه. لإضافة قسم جديد أضف سطراً هنا وبطاقة في homeGrid.
-  const MODULES = {
-    forms: () => { hideHome(); document.title = 'استمارات الطلاب'; },
-    qayd: () => { if (window.openQayd) window.openQayd(); }
-  };
-  document.getElementById('homeGrid').onclick = e => { const t = e.target.closest('[data-go]'); if (t && MODULES[t.dataset.go]) MODULES[t.dataset.go](); };
-  document.getElementById('bHome').onclick = showHome;
-  document.getElementById('hOut').onclick = () => document.getElementById('bOut').click();
+  const g = id => document.getElementById(id);
+  const home = g('home');
+  const e_ = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tile = (go, ic, name, extra) => `<button type="button" class="tile${extra || ''}" data-go="${e_(go)}"><span class="ic">${ic}</span><b>${e_(name)}</b></button>`;
+
+  // الأقسام (أضف هنا الأقسام الجديدة)
+  const MODS = [
+    { go: 'qayd', ic: '📁', name: 'أرشفة القيود', open: () => window.openQayd && window.openQayd() },
+  ];
+  const SETS = [
+    { go: 'set-head', ic: '🏷️', name: 'الترويسة', open: () => g('bSet').click() },
+    { go: 'set-pin', ic: '🔑', name: 'تغيير رمز الدخول', open: () => g('bPin').click() },
+  ];
+
+  function renderHome() {
+    try {
+      if (typeof cfg === 'object' && cfg) {
+        g('hLogo').hidden = !cfg.logo; if (cfg.logo) g('hLogo').src = cfg.logo;
+        g('hSub').textContent = [cfg.dept, 'اختر القسم المطلوب'].filter(Boolean).join(' · ');
+      }
+    } catch (e) {}
+    let lists = [];
+    try { lists = SRCS; } catch (e) {}
+    g('hLists').innerHTML = lists.map(s => `<button type="button" class="tile" data-src="${e_(s.id)}"><span class="ic">${s.type === 'staff' ? '👨‍🏫' : '🎓'}</span><b>${e_(s.name.replace(/^معلومات\s+/, ''))}</b>${lists.length > 1 ? `<span class="x" data-del="${e_(s.id)}" title="حذف هذه القائمة من التطبيق">✕</span>` : ''}</button>`).join('')
+      + tile('add-list', '➕', 'إضافة قائمة', ' add');
+    g('hMods').innerHTML = MODS.map(m => tile(m.go, m.ic, m.name)).join('');
+    g('hSet').innerHTML = SETS.map(m => tile(m.go, m.ic, m.name)).join('');
+  }
+
+  function showHome() { home.classList.add('on'); document.title = 'إدارة متوسطة الباسقات'; renderHome(); home.scrollTop = 0; }
+  function openList(id) {
+    home.classList.remove('on');
+    const s = (typeof SRCS !== 'undefined' ? SRCS : []).find(x => x.id === id);
+    const name = s ? s.name.replace(/^معلومات\s+/, '') : 'استمارات الطلاب';
+    g('fTitle').textContent = name; document.title = name;
+    if (typeof SRC !== 'undefined' && id !== SRC) switchTo(id);
+    window.scrollTo(0, 0);
+  }
+
+  home.addEventListener('click', async e => {
+    const d = e.target.closest('[data-del]');
+    if (d) {
+      e.stopPropagation();
+      const s = SRCS.find(x => x.id === d.dataset.del);
+      if (!s || !confirm('حذف قائمة «' + s.name + '» من التطبيق؟\n(الجدول نفسه في Google Sheets لن يُحذف)')) return;
+      try { await RUN('removeSource', s.id); await loadSources(); switchTo(SRC); toast('تم حذف القائمة'); } catch (er) { toast(emsg(er)); }
+      return;
+    }
+    const src = e.target.closest('[data-src]'); if (src) return openList(src.dataset.src);
+    const t = e.target.closest('[data-go]'); if (!t) return;
+    if (t.dataset.go === 'add-list') { g('srcN').value = ''; g('srcU').value = ''; g('srcT').value = 'students'; g('srcE').textContent = ''; g('ovSrc').classList.add('on'); setTimeout(() => g('srcN').focus(), 50); return; }
+    const m = MODS.concat(SETS).find(x => x.go === t.dataset.go); if (m) m.open();
+  });
+
+  // صفحة القائمة: رجوع ورئيسية
+  g('bBack').onclick = showHome;
+  g('bHome').onclick = showHome;
+  g('hOut').onclick = () => g('bOut').click();
+
+  // تحديث الصفحة الرئيسية كلما تغيّرت القوائم (إضافة/حذف) وبعد حفظ الترويسة
+  if (typeof drawTabs === 'function') { const dt = drawTabs; drawTabs = function () { dt.apply(this, arguments); renderHome(); }; }
+  g('fmSet') && g('fmSet').addEventListener('submit', () => setTimeout(renderHome, 1500));
+
   window.showHome = showHome;
+  renderHome();
 })();
 </script>
 
@@ -895,6 +959,7 @@ start();
 
 <div class="qp" id="qp" role="dialog" aria-label="أرشفة القيود">
   <div class="qp-top">
+    <button type="button" id="qpBack">→ رجوع</button>
     <b>📁 أرشفة القيود<small id="qpWho">إدارة المدخلين ومتابعة القيود المرفوعة</small></b>
     <a class="y" id="qpEntry" target="_blank" rel="noopener">📷 تطبيق الإدخال</a>
     <button type="button" id="qpOut" hidden>خروج من القيود</button>
@@ -982,6 +1047,13 @@ start();
   const sOut = g('bOut'); if (sOut) sOut.addEventListener('click', () => { keep(''); me = null; });
   function close() { g('qp').classList.remove('on'); document.body.style.overflow = ''; }
   g('qpX').onclick = close;
+  // رجوع: من قائمة طلاب القيد إلى القيود، ومن تبويب آخر إلى المتابعة، وإلا إلى الرئيسية
+  g('qpBack').onclick = () => {
+    if (!g('qpMain').hidden && !g('qpRegView').hidden) return loadRegs();
+    const on = document.querySelector('#qpTabs [data-t].on');
+    if (!g('qpMain').hidden && on && me && me.isAdmin && on.dataset.t !== 'dash') return tab('dash');
+    close();
+  };
   window.openQayd = open;
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && g('qp').classList.contains('on')) close(); });
 
