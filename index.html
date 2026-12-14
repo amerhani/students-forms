@@ -820,38 +820,64 @@ start();
 <!-- ================= الواجهة الرئيسية: إدارة متوسطة الباسقات =================
      الصفحة الرئيسية تجمع كل الأزرار. كل زر يفتح صفحة خاصة بيه، وفي كل صفحة زر "رجوع" وزر "🏠 الرئيسية".
      لإضافة قسم جديد: أضف عنصراً في EXTRA (أو بطاقة في renderHome) ودالة تفتح صفحته. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 <style>
-.home{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:none}
+.home{position:fixed;inset:0;z-index:20;background:#f3f5f8;overflow:auto;display:none;font-family:Tajawal,system-ui,sans-serif;color:#14202b}
 .home.on{display:block}
-.home-top{display:flex;align-items:center;gap:14px;padding:18px 16px;background:var(--pri);color:#fff}
-.home-top img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;flex:none}
-.home-top h1{margin:0;font-size:22px;font-weight:800;flex:1}
-.home-top small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:3px}
-.home-top button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
-.home-in{max-width:920px;margin:0 auto;padding:6px 16px 40px}
-.home-in h2{font-size:15px;color:var(--muted);margin:20px 4px 10px}
-.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 10px;min-height:120px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.tile:hover,.tile:focus-visible{border-color:var(--pri);box-shadow:0 4px 14px rgba(11,92,138,.15)}
-.tile .ic{font-size:30px;width:56px;height:56px;border-radius:14px;background:var(--pri2);display:grid;place-items:center}
-.tile b{font-size:16px;color:var(--ink);line-height:1.4}
-.tile.add{border-style:dashed;background:transparent}
-.tile .x{position:absolute;top:6px;left:8px;font-size:14px;color:var(--muted);padding:4px 6px;border-radius:8px}
+.home button{font-family:inherit}
+.h-top{background:var(--pri);color:#fff;padding:26px 20px 64px}
+.h-top-in{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.h-row{display:flex;align-items:center;gap:12px}
+.h-logo{width:52px;height:52px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.h-logo img{width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box}
+.h-ttl{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.h-ttl h1{margin:0;font-size:22px;font-weight:800;line-height:1.3}
+.h-ttl span{font-size:13px;opacity:.85}
+.h-out{width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.h-hi{margin:0;font-size:15px;opacity:.92}
+.h-stats{max-width:868px;width:calc(100% - 32px);box-sizing:border-box;margin:-44px auto 0;background:#fff;border-radius:18px;padding:14px 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));box-shadow:0 6px 18px rgba(16,40,60,.10);position:relative}
+.h-stats>div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.h-stats>div+div{border-right:1px solid #e3e8ee}
+.h-stats b{font-size:22px;color:var(--pri)} .h-stats span{font-size:12px;color:#5b6876}
+.h-body{max-width:868px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:10px}
+.h-body h2{margin:8px 0 0;font-size:14px;font-weight:700;color:#5b6876}
+.h-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
+.tile{position:relative;background:#fff;border:1px solid #e3e8ee;border-radius:16px;padding:14px 6px;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tile:hover,.tile:focus-visible,.h-wide:hover,.h-set:hover{border-color:var(--pri);box-shadow:0 4px 14px rgba(11,92,138,.12)}
+.tile b{font-size:14px;color:#14202b;line-height:1.35;text-align:center}
+.t-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.t-ic.blue{background:#e6f1f8;color:#0b5c8a} .t-ic.orange{background:#fdf1e3;color:#b45f06} .t-ic.green{background:#e7f5ee;color:#17794a}
+.tile.add{background:transparent;border:1.5px dashed #b9c4d0} .tile.add b{color:#5b6876}
+.tile .x{position:absolute;top:4px;left:6px;font-size:13px;color:#8a96a3;padding:4px 6px;border-radius:8px;line-height:1}
 .tile .x:hover{background:#fde2e2;color:#b91c1c}
+.h-wide{background:#fff;border:1px solid #e3e8ee;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;text-align:right;min-height:76px}
+.h-wide .t-ic{width:48px;height:48px;border-radius:14px;flex:none}
+.h-wide .tx{flex:1;display:flex;flex-direction:column;gap:3px} .h-wide b{font-size:16px;color:#14202b} .h-wide .tx span{font-size:13px;color:#5b6876}
+.h-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.h-set{background:#fff;border:1px solid #e3e8ee;border-radius:14px;padding:12px;min-height:52px;display:flex;align-items:center;gap:10px;color:var(--pri)}
+.h-set b{font-size:14px;color:#14202b}
 </style>
 <div class="home on" id="home" aria-label="الصفحة الرئيسية">
-  <div class="home-top">
-    <img id="hLogo" alt="" hidden>
-    <h1>إدارة متوسطة الباسقات<small id="hSub">اختر القسم المطلوب</small></h1>
-    <button type="button" id="hOut">خروج</button>
+  <div class="h-top"><div class="h-top-in">
+    <div class="h-row">
+      <div class="h-logo" id="hLogoBox"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0b5c8a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></div>
+      <div class="h-ttl"><h1>إدارة متوسطة الباسقات</h1><span id="hSub"></span></div>
+      <button type="button" class="h-out" id="hOut" aria-label="خروج" title="خروج"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5v16h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H8"/></svg></button>
+    </div>
+    <p class="h-hi" id="hHi">اختر القسم المطلوب</p>
+  </div></div>
+  <div class="h-stats">
+    <div><b id="hsLists">—</b><span>قائمة</span></div>
+    <div><b id="hsQayd">—</b><span>قيد مؤرشف</span></div>
+    <div><b id="hsDay">—</b><span id="hsMon">اليوم</span></div>
   </div>
-  <div class="home-in">
+  <div class="h-body">
     <h2>القوائم والاستمارات</h2>
-    <div class="home-grid" id="hLists"><p class="count">جارِ التحميل…</p></div>
+    <div class="h-grid" id="hLists"></div>
     <h2>الأقسام</h2>
-    <div class="home-grid" id="hMods"></div>
+    <div id="hMods" style="display:flex;flex-direction:column;gap:10px"></div>
     <h2>الإعدادات</h2>
-    <div class="home-grid" id="hSet"></div>
+    <div class="h-sets" id="hSet"></div>
   </div>
 </div>
 <script>
@@ -859,28 +885,45 @@ start();
   const g = id => document.getElementById(id);
   const home = g('home');
   const e_ = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const tile = (go, ic, name, extra) => `<button type="button" class="tile${extra || ''}" data-go="${e_(go)}"><span class="ic">${ic}</span><b>${e_(name)}</b></button>`;
-
-  // الأقسام (أضف هنا الأقسام الجديدة)
+  const IC = {
+    cap: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>',
+    board: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13"/><path d="M8 9h8M8 13h5"/><path d="M2 20h20"/></svg>',
+    person: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+    bag: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>',
+    plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    folder: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    tag: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+    key: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg>',
+    chev: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a96a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'
+  };
+  // الأقسام (أضف هنا الأقسام الجديدة): بطاقة عريضة لكل قسم
   const MODS = [
-    { go: 'qayd', ic: '📁', name: 'أرشفة القيود', open: () => window.openQayd && window.openQayd() },
+    { go: 'qayd', ic: 'folder', color: 'green', name: 'أرشفة القيود', sub: 'القيود المرفوعة وحسابات المدخلين', open: () => window.openQayd && window.openQayd() },
   ];
   const SETS = [
-    { go: 'set-head', ic: '🏷️', name: 'الترويسة', open: () => g('bSet').click() },
-    { go: 'set-pin', ic: '🔑', name: 'تغيير رمز الدخول', open: () => g('bPin').click() },
+    { go: 'set-head', ic: 'tag', name: 'الترويسة', open: () => g('bSet').click() },
+    { go: 'set-pin', ic: 'key', name: 'رمز الدخول', open: () => g('bPin').click() },
   ];
+  const listIcon = s => s.type === 'staff' ? (/موظف/.test(s.name) ? ['bag', 'orange'] : ['person', 'orange']) : (/^(الطلاب|معلومات الطلاب)$/.test(s.name.trim()) ? ['cap', 'blue'] : ['board', 'blue']);
 
   function renderHome() {
     const S = window.SCH || {}, cfg = S.cfg || {};
-    g('hLogo').hidden = !cfg.logo; if (cfg.logo) g('hLogo').src = cfg.logo;
-    g('hSub').textContent = [cfg.dept, 'اختر القسم المطلوب'].filter(Boolean).join(' · ');
+    const box = g('hLogoBox');
+    if (cfg.logo) box.innerHTML = '<img alt="" src="' + e_(cfg.logo) + '">';
+    g('hSub').textContent = cfg.dept || cfg.school || '';
+    const hr = new Date().getHours();
+    g('hHi').textContent = (hr < 12 ? 'صباح الخير' : 'مساء الخير') + '، اختر القسم المطلوب';
+    const d = new Date();
+    g('hsDay').textContent = d.toLocaleDateString('ar-IQ', { day: 'numeric' });
+    g('hsMon').textContent = d.toLocaleDateString('ar-IQ', { weekday: 'long' });
     const lists = S.SRCS || [];
-    if (!S.TOK) { g('hLists').innerHTML = '<p class="count">سجّل الدخول لعرض القوائم.</p>'; }
-    else
-    g('hLists').innerHTML = lists.map(s => `<button type="button" class="tile" data-src="${e_(s.id)}"><span class="ic">${s.type === 'staff' ? '👨‍🏫' : '🎓'}</span><b>${e_(s.name.replace(/^معلومات\s+/, ''))}</b>${lists.length > 1 ? `<span class="x" data-del="${e_(s.id)}" title="حذف هذه القائمة من التطبيق">✕</span>` : ''}</button>`).join('')
-      + tile('add-list', '➕', 'إضافة قائمة', ' add');
-    g('hMods').innerHTML = MODS.map(m => tile(m.go, m.ic, m.name)).join('');
-    g('hSet').innerHTML = SETS.map(m => tile(m.go, m.ic, m.name)).join('');
+    g('hsLists').textContent = S.TOK ? lists.length.toLocaleString('ar-IQ') : '—';
+    g('hLists').innerHTML = !S.TOK ? '<p class="count">سجّل الدخول لعرض القوائم.</p>' :
+      lists.map(s => { const [ic, col] = listIcon(s); return `<button type="button" class="tile" data-src="${e_(s.id)}"><span class="t-ic ${col}">${IC[ic]}</span><b>${e_(s.name.replace(/^معلومات\s+/, ''))}</b>${lists.length > 1 ? `<span class="x" data-del="${e_(s.id)}" title="حذف هذه القائمة من التطبيق">✕</span>` : ''}</button>`; }).join('')
+      + `<button type="button" class="tile add" data-go="add-list"><span class="t-ic" style="color:#5b6876">${IC.plus}</span><b>إضافة قائمة</b></button>`;
+    g('hMods').innerHTML = MODS.map(m => `<button type="button" class="h-wide" data-go="${m.go}"><span class="t-ic ${m.color}">${IC[m.ic]}</span><span class="tx"><b>${e_(m.name)}</b><span>${e_(m.sub)}</span></span>${IC.chev}</button>`).join('');
+    g('hSet').innerHTML = SETS.map(m => `<button type="button" class="h-set" data-go="${m.go}">${IC[m.ic]}<b>${e_(m.name)}</b></button>`).join('');
+    if (window.qaydCount) window.qaydCount().then(n => { if (n != null) g('hsQayd').textContent = n.toLocaleString('ar-IQ'); }).catch(() => {});
   }
 
   function showHome() { home.classList.add('on'); document.title = 'إدارة متوسطة الباسقات'; renderHome(); home.scrollTop = 0; }
@@ -1059,6 +1102,7 @@ start();
     close();
   };
   window.openQayd = open;
+  window.qaydCount = async () => { if (!tok) return null; const r = await call0('listRegisters', tok); return r.reduce((a, x) => a + (x.count || 0), 0); };
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && g('qp').classList.contains('on')) close(); });
 
   function showLogin() { g('qpLogin').hidden = false; g('qpMain').hidden = true; g('qpOut').hidden = true; g('qpWho').textContent = 'إدارة المدخلين ومتابعة القيود المرفوعة'; setTimeout(() => g('qpU').focus(), 50); }
