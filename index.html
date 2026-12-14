@@ -863,7 +863,7 @@ start();
       <label>كلمة المرور<input id="qpP" type="password" dir="ltr" autocomplete="current-password"></label>
       <div class="err" id="qpLE"></div>
       <button class="pri" type="submit" id="qpLB">دخول</button>
-      <p class="mut">نفس حساب تطبيق أرشفة القيود (المدير: admin).</p>
+      <p class="mut">يُفتح القسم تلقائياً عند دخولك لتطبيق المدرسة. إذا ظهرت هذه الشاشة، ادخل بحساب تطبيق أرشفة القيود.</p>
     </form>
 
     <div id="qpMain" hidden>
@@ -907,9 +907,10 @@ start();
   const g = id => document.getElementById(id);
   const e_ = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const say = m => (typeof toast === 'function' ? toast(m) : alert(m));
-  let tok = '', me = null, regs = [], stu = [], users = [], curReg = null, editU = null;
-  try { tok = localStorage.getItem('qtok') || ''; } catch (e) {}
-  const keep = v => { tok = v; try { localStorage.setItem('qtok', v); } catch (e) {} };
+  let tok = '', src = '', me = null, regs = [], stu = [], users = [], curReg = null, editU = null;
+  try { tok = localStorage.getItem('qtok') || ''; src = localStorage.getItem('qsrc') || ''; } catch (e) {}
+  const keep = (v, s) => { tok = v; src = s || ''; try { localStorage.setItem('qtok', v); localStorage.setItem('qsrc', src); } catch (e) {} };
+  const schoolTok = () => { try { return typeof TOK === 'string' ? TOK : ''; } catch (e) { return ''; } };
 
   function call0(fn, ...args) {
     return fetch(QAPI, { method: 'POST', credentials: 'omit', redirect: 'follow',
@@ -921,7 +922,20 @@ start();
   const call = (fn, ...a) => call0(fn, tok, ...a).catch(er => { if (er.auth) { logout(); say(er.message); } throw er; });
 
   g('qpEntry').href = QAPI;
-  function open() { g('qp').classList.add('on'); document.body.style.overflow = 'hidden'; tok ? start() : showLogin(); }
+  function open() {
+    g('qp').classList.add('on'); document.body.style.overflow = 'hidden';
+    const st = schoolTok();
+    if (st && (!tok || src !== st)) autoLogin(st); else if (tok) start(); else showLogin();
+  }
+  // الدخول تلقائياً بجلسة تطبيق المدرسة (بدون اسم مستخدم وكلمة مرور)
+  async function autoLogin(st) {
+    g('qpLogin').hidden = true; g('qpMain').hidden = false; g('qpOut').hidden = true;
+    ['dash', 'regs', 'users'].forEach(x => g('qpT-' + x).hidden = x !== 'dash');
+    loading(g('qpT-dash'));
+    try { const r = await call0('schoolLogin', st); keep(r.token, st); me = r.user; start(); }
+    catch (er) { keep(''); showLogin(); g('qpLE').textContent = er.message; }
+  }
+  const sOut = g('bOut'); if (sOut) sOut.addEventListener('click', () => { keep(''); me = null; });
   function close() { g('qp').classList.remove('on'); document.body.style.overflow = ''; }
   g('qpX').onclick = close;
   const btn = g('bQayd'); if (btn) btn.onclick = open;
@@ -939,7 +953,7 @@ start();
   };
 
   async function start() {
-    g('qpLogin').hidden = true; g('qpMain').hidden = false; g('qpOut').hidden = false;
+    g('qpLogin').hidden = true; g('qpMain').hidden = false; g('qpOut').hidden = !!src;
     if (!me) { try { me = await call('me'); } catch (er) { return; } }
     g('qpWho').textContent = '👤 ' + me.name + ' — ' + me.role;
     document.querySelectorAll('#qpTabs [data-t="dash"],#qpTabs [data-t="users"]').forEach(b => b.hidden = !me.isAdmin);
