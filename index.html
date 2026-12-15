@@ -1270,6 +1270,28 @@ start();
 .qe-pdf .ic{width:44px;height:52px;border-radius:8px;background:#fde2e2;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
 .qe-pdf .tx{flex:1;min-width:0}.qe-pdf b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qe-pdf span{font-size:12px;color:#5b6876}
 .qe-pdf button{border:1px solid #e3e8ee;background:#fff;border-radius:10px;min-height:40px;padding:0 12px}
+.qe-edb{font-size:13px!important;font-weight:700;color:var(--pri)}
+.qe-ed{position:fixed;inset:0;z-index:49;background:#0f1720;color:#fff;display:none;flex-direction:column;font-family:Tajawal,system-ui,sans-serif}
+.qe-ed.on{display:flex}
+.qe-ed button{font-family:inherit}
+.qe-ed-top{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.qe-ed-top b{flex:1;text-align:center;font-size:17px}
+.qe-ed-top button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a4756;background:transparent;color:#fff;font-weight:700;font-size:15px}
+.qe-ed-top button.ok{background:#17794a;border-color:#17794a}
+.qe-ed-stage{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:18px;touch-action:none}
+.qe-ed-stage canvas{max-width:100%;max-height:100%;display:block}
+.qe-crop{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none}
+.qe-crop i{position:absolute;width:26px;height:26px;border:4px solid #4fd1a5;box-sizing:border-box}
+.qe-crop i[data-h=nw]{top:-6px;left:-6px;border-right:0;border-bottom:0}.qe-crop i[data-h=ne]{top:-6px;right:-6px;border-left:0;border-bottom:0}
+.qe-crop i[data-h=sw]{bottom:-6px;left:-6px;border-right:0;border-top:0}.qe-crop i[data-h=se]{bottom:-6px;right:-6px;border-left:0;border-top:0}
+.qe-ed-tools{background:#17212c;padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.qe-ed-row{display:flex;gap:8px}
+.qe-ed-row button{flex:1;min-height:44px;border-radius:10px;border:1px solid #3a4756;background:#1f2b38;color:#fff;font-size:14px;font-weight:700}
+.qe-ed-modes{display:flex;gap:6px;overflow-x:auto}
+.qe-ed-modes button{flex:1 0 auto;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid #3a4756;background:transparent;color:#cfd8e3;font-size:14px;font-weight:700}
+.qe-ed-modes button.on{background:#fff;color:#0f1720;border-color:#fff}
+.qe-ed label{display:flex;align-items:center;gap:10px;font-size:14px;color:#cfd8e3;margin:0}
+.qe-ed input[type=range]{flex:1;accent-color:#4fd1a5;height:28px}
 .qe-busy{position:fixed;inset:0;z-index:50;background:rgba(20,25,35,.55);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:12px}
 .qe-busy.on{display:flex}
 .qe-spin{width:44px;height:44px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:qeS 1s linear infinite}
@@ -1350,6 +1372,16 @@ start();
       <label for="qePN">كلمة المرور الجديدة (6 أحرف على الأقل)</label><input type="password" id="qePN" dir="ltr" autocomplete="new-password">
       <button type="button" class="qe-btn qe-ok" id="qePS">حفظ</button>
     </div>
+  </div>
+</div>
+<div class="qe-ed" id="qeEd" role="dialog" aria-label="تعديل الصورة">
+  <div class="qe-ed-top"><button type="button" id="qeEdX">إلغاء</button><b>تعديل الصورة</b><button type="button" id="qeEdOk" class="ok">تطبيق</button></div>
+  <div class="qe-ed-stage" id="qeEdStage"><canvas id="qeEdCv"></canvas><div class="qe-crop" id="qeCrop"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div>
+  <div class="qe-ed-tools">
+    <div class="qe-ed-row"><button type="button" id="qeEdRot">⟳ تدوير</button><button type="button" id="qeEdFull">كامل الصورة</button><button type="button" id="qeEdReset">إعادة ضبط</button></div>
+    <div class="qe-ed-modes" id="qeEdModes"></div>
+    <label>السطوع <input type="range" id="qeEdBr" min="-50" max="50" value="0"></label>
+    <label>التباين <input type="range" id="qeEdCt" min="-50" max="50" value="0"></label>
   </div>
 </div>
 <div class="qe-busy" id="qeBusy"><div class="qe-spin"></div><p id="qeBusyM">جارٍ العمل…</p></div>
@@ -1473,7 +1505,8 @@ start();
   g('qeGal').onclick = () => { if (!needName()) g('qeFGal').click(); };
   g('qePdfB').onclick = () => { if (!needName()) g('qeFPdf').click(); };
   g('qeFPdf').onchange = e => addFiles(e.target);
-  g('qeFCam').onchange = e => addFiles(e.target); g('qeFGal').onchange = e => addFiles(e.target);
+  g('qeFCam').onchange = async e => { const n = st.pages.length; await addFiles(e.target); if (st.pages.length > n) openEditor(st.pages.length - 1); };
+  g('qeFGal').onchange = e => addFiles(e.target);
   const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
   // ملف PDF جاهز: يُرفع كما هو بدل الصور
   async function setPdf(f) {
@@ -1497,11 +1530,37 @@ start();
       drawPages(); camLabel();
     });
   }
+  // ---- تحسين ألوان الصورة: أصلي / رمادي / مستند واضح / أبيض وأسود + سطوع وتباين ----
+  const MODES = [['orig', 'أصلي'], ['gray', 'رمادي'], ['doc', 'مستند واضح'], ['bw', 'أبيض وأسود']];
+  function applyFx(id, mode, br, ct) {
+    const d = id.data, B = br * 2.55, C = ct * 2.55, k = (259 * (C + 255)) / (255 * (259 - C));
+    const docB = mode === 'doc' ? 18 : 0, docK = mode === 'doc' ? 1.35 : 1;
+    for (let i = 0; i < d.length; i += 4) {
+      let r = d[i], g2 = d[i + 1], b2 = d[i + 2];
+      if (mode !== 'orig') { const y = 0.299 * r + 0.587 * g2 + 0.114 * b2; r = g2 = b2 = y; }
+      r = k * docK * (r - 128) + 128 + B + docB; g2 = k * docK * (g2 - 128) + 128 + B + docB; b2 = k * docK * (b2 - 128) + 128 + B + docB;
+      if (mode === 'doc' && r > 205) r = g2 = b2 = 255;
+      if (mode === 'bw') r = g2 = b2 = r > 150 ? 255 : 0;
+      d[i] = r < 0 ? 0 : r > 255 ? 255 : r; d[i + 1] = g2 < 0 ? 0 : g2 > 255 ? 255 : g2; d[i + 2] = b2 < 0 ? 0 : b2 > 255 ? 255 : b2;
+    }
+    return id;
+  }
+  // يرسم الصورة بعد التدوير والقص والألوان؛ max = أكبر ضلع بالبكسل
+  function paint(p, max, opts) {
+    const o = Object.assign({ rot: p.rot, crop: p.crop, mode: p.mode, br: p.br, ct: p.ct, fx: true }, opts || {});
+    let w = p.img.naturalWidth, h = p.img.naturalHeight; const side = o.rot % 180 !== 0;
+    const RW = side ? h : w, RH = side ? w : h, cr = o.crop || { x: 0, y: 0, w: 1, h: 1 };
+    const sw = RW * cr.w, sh = RH * cr.h, s = Math.min(1, max / Math.max(sw, sh));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * s)); c.height = Math.max(1, Math.round(sh * s));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.scale(s, s); x.translate(-RW * cr.x, -RH * cr.y); x.translate(RW / 2, RH / 2); x.rotate(o.rot * Math.PI / 180); x.drawImage(p.img, -w / 2, -h / 2, w, h);
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    if (o.fx && (o.mode !== 'orig' || o.br || o.ct)) x.putImageData(applyFx(x.getImageData(0, 0, c.width, c.height), o.mode, o.br, o.ct), 0, 0);
+    return c;
+  }
   function render(p) {
-    let w = p.img.naturalWidth, h = p.img.naturalHeight; const s = Math.min(1, 2800 / Math.max(w, h)); w = Math.round(w * s); h = Math.round(h * s);
-    const side = p.rot % 180 !== 0, c = document.createElement('canvas'); c.width = side ? h : w; c.height = side ? w : h;
-    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.translate(c.width / 2, c.height / 2); x.rotate(p.rot * Math.PI / 180); x.drawImage(p.img, -w / 2, -h / 2, w, h);
-    p.data = c.toDataURL('image/jpeg', 0.82); p.w = c.width; p.h = c.height;
+    if (p.mode == null) Object.assign(p, { crop: null, mode: 'orig', br: 0, ct: 0 });
+    const c = paint(p, 2800); p.data = c.toDataURL('image/jpeg', 0.82); p.w = c.width; p.h = c.height;
   }
   function drawPages() {
     if (st.pdf) {
@@ -1509,13 +1568,14 @@ start();
       g('qePages').innerHTML = `<div class="qe-pdf"><span class="ic">PDF</span><span class="tx"><b dir="auto">${e_(st.pdf.name)}</b><span>${st.pdf.pages} صفحة · ${sz} · يُحفظ كما هو باسم الطالب</span></span><button type="button" data-a="pdfx">إزالة</button></div>`;
       return;
     }
-    g('qePages').innerHTML = st.pages.map((p, i) => `<div class="qe-pg"><img src="${p.data}" alt="صفحة ${i + 1}"><div><button type="button" data-a="rot" data-i="${i}" aria-label="تدوير">⟳</button><span>صفحة ${i + 1}</span><button type="button" data-a="del" data-i="${i}" aria-label="حذف">✕</button></div></div>`).join('');
+    g('qePages').innerHTML = st.pages.map((p, i) => `<div class="qe-pg"><img src="${p.data}" alt="صفحة ${i + 1}"><div><button type="button" data-a="rot" data-i="${i}" aria-label="تدوير">⟳</button><button type="button" data-a="edit" data-i="${i}" class="qe-edb">تعديل</button><button type="button" data-a="del" data-i="${i}" aria-label="حذف">✕</button></div></div>`).join('');
   }
   g('qePages').onclick = e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     if (b.dataset.a === 'pdfx') { st.pdf = null; drawPages(); camLabel(); return; }
     const i = +b.dataset.i, p = st.pages[i];
-    if (b.dataset.a === 'rot') { p.rot = (p.rot + 90) % 360; render(p); } else { URL.revokeObjectURL(p.url); st.pages.splice(i, 1); }
+    if (b.dataset.a === 'edit') return openEditor(i);
+    if (b.dataset.a === 'rot') { p.rot = (p.rot + 90) % 360; p.crop = null; render(p); } else { URL.revokeObjectURL(p.url); st.pages.splice(i, 1); }
     drawPages(); camLabel();
   };
   function loadJsPdf() {
@@ -1542,6 +1602,66 @@ start();
     say('تم حفظ: ' + name);
     if (ed) { st.pages = []; st.pdf = null; back(); }
     else { st.stu.push({ seq: r.seq, student: name, url: r.url, fileId: r.fileId, pages: pl.pages, by: st.me ? st.me.name : '', created: 'الآن' }); openEdit(null, true); }
+  });
+
+  /* ---- محرر الصورة: قص بالسحب + تدوير + ألوان ---- */
+  const ed = { i: -1, rot: 0, crop: null, mode: 'orig', br: 0, ct: 0, base: null, raf: 0 };
+  const FULL = () => ({ x: 0, y: 0, w: 1, h: 1 });
+  g('qeEdModes').innerHTML = MODES.map(([k, n]) => `<button type="button" data-m="${k}">${n}</button>`).join('');
+  function openEditor(i) {
+    const p = st.pages[i]; if (!p) return;
+    Object.assign(ed, { i, rot: p.rot, crop: Object.assign(FULL(), p.crop || {}), mode: p.mode || 'orig', br: p.br || 0, ct: p.ct || 0 });
+    g('qeEdBr').value = ed.br; g('qeEdCt').value = ed.ct;
+    g('qeEd').classList.add('on'); rebuild();
+  }
+  function rebuild() { ed.base = paint(st.pages[ed.i], 1100, { rot: ed.rot, crop: null, fx: false }); redraw(); }
+  function redraw() {
+    cancelAnimationFrame(ed.raf);
+    ed.raf = requestAnimationFrame(() => {
+      const cv = g('qeEdCv'), b = ed.base; cv.width = b.width; cv.height = b.height;
+      const x = cv.getContext('2d'); x.drawImage(b, 0, 0);
+      if (ed.mode !== 'orig' || ed.br || ed.ct) x.putImageData(applyFx(x.getImageData(0, 0, cv.width, cv.height), ed.mode, ed.br, ed.ct), 0, 0);
+      document.querySelectorAll('#qeEdModes [data-m]').forEach(m => m.classList.toggle('on', m.dataset.m === ed.mode));
+      placeCrop();
+    });
+  }
+  function placeCrop() {
+    const cr = g('qeEdCv').getBoundingClientRect(), sr = g('qeEdStage').getBoundingClientRect(), c = ed.crop, box = g('qeCrop');
+    box.style.left = (cr.left - sr.left + c.x * cr.width) + 'px'; box.style.top = (cr.top - sr.top + c.y * cr.height) + 'px';
+    box.style.width = (c.w * cr.width) + 'px'; box.style.height = (c.h * cr.height) + 'px';
+  }
+  let drag = null;
+  g('qeCrop').addEventListener('pointerdown', e => {
+    e.preventDefault(); g('qeCrop').setPointerCapture(e.pointerId);
+    drag = { h: e.target.dataset.h || 'move', x: e.clientX, y: e.clientY, c: Object.assign({}, ed.crop), r: g('qeEdCv').getBoundingClientRect() };
+  });
+  g('qeCrop').addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = (e.clientX - drag.x) / drag.r.width, dy = (e.clientY - drag.y) / drag.r.height, c = Object.assign({}, drag.c), M = 0.06;
+    if (drag.h === 'move') { c.x = Math.min(1 - c.w, Math.max(0, c.x + dx)); c.y = Math.min(1 - c.h, Math.max(0, c.y + dy)); }
+    else {
+      let x1 = c.x, y1 = c.y, x2 = c.x + c.w, y2 = c.y + c.h;
+      if (/w/.test(drag.h)) x1 = Math.min(x2 - M, Math.max(0, x1 + dx)); else x2 = Math.max(x1 + M, Math.min(1, x2 + dx));
+      if (/n/.test(drag.h)) y1 = Math.min(y2 - M, Math.max(0, y1 + dy)); else y2 = Math.max(y1 + M, Math.min(1, y2 + dy));
+      Object.assign(c, { x: x1, y: y1, w: x2 - x1, h: y2 - y1 });
+    }
+    ed.crop = c; placeCrop();
+  });
+  const endDrag = () => { drag = null; };
+  g('qeCrop').addEventListener('pointerup', endDrag); g('qeCrop').addEventListener('pointercancel', endDrag);
+  window.addEventListener('resize', () => { if (g('qeEd').classList.contains('on')) placeCrop(); });
+  g('qeEdModes').onclick = e => { const m = e.target.closest('[data-m]'); if (m) { ed.mode = m.dataset.m; redraw(); } };
+  g('qeEdBr').oninput = e => { ed.br = +e.target.value; redraw(); };
+  g('qeEdCt').oninput = e => { ed.ct = +e.target.value; redraw(); };
+  g('qeEdRot').onclick = () => { ed.rot = (ed.rot + 90) % 360; ed.crop = FULL(); rebuild(); };
+  g('qeEdFull').onclick = () => { ed.crop = FULL(); placeCrop(); };
+  g('qeEdReset').onclick = () => { Object.assign(ed, { rot: 0, crop: FULL(), mode: 'orig', br: 0, ct: 0 }); g('qeEdBr').value = 0; g('qeEdCt').value = 0; rebuild(); };
+  g('qeEdX').onclick = () => g('qeEd').classList.remove('on');
+  g('qeEdOk').onclick = () => run('جارٍ تطبيق التعديل…', async () => {
+    const p = st.pages[ed.i], c = ed.crop, full = c.x < 0.005 && c.y < 0.005 && c.w > 0.99 && c.h > 0.99;
+    Object.assign(p, { rot: ed.rot, crop: full ? null : c, mode: ed.mode, br: ed.br, ct: ed.ct });
+    await new Promise(r => setTimeout(r, 30)); render(p); drawPages();
+    g('qeEd').classList.remove('on');
   });
 
   window.openEntry = open;
