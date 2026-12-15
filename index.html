@@ -1265,6 +1265,11 @@ start();
 .qe-pg img{display:block;width:100%;height:170px;object-fit:contain;background:#eef0f4}
 .qe-pg div{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;font-size:13px}
 .qe-pg button{border:0;background:none;font-size:18px;min-height:40px;min-width:40px}
+.qe-two{display:flex;gap:8px}.qe-two .qe-btn{flex:1}
+.qe-pdf{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e3e8ee;border-radius:12px;padding:12px}
+.qe-pdf .ic{width:44px;height:52px;border-radius:8px;background:#fde2e2;color:#b91c1c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.qe-pdf .tx{flex:1;min-width:0}.qe-pdf b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qe-pdf span{font-size:12px;color:#5b6876}
+.qe-pdf button{border:1px solid #e3e8ee;background:#fff;border-radius:10px;min-height:40px;padding:0 12px}
 .qe-busy{position:fixed;inset:0;z-index:50;background:rgba(20,25,35,.55);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:12px}
 .qe-busy.on{display:flex}
 .qe-spin{width:44px;height:44px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:qeS 1s linear infinite}
@@ -1325,11 +1330,15 @@ start();
         <label for="qeName" style="margin-top:0">اسم الطالب</label>
         <input type="text" id="qeName" placeholder="الاسم الرباعي" autocomplete="off">
         <div class="qe-warn" id="qeDup" hidden>يوجد طالب بنفس الاسم في هذا القيد.</div>
-        <div class="qe-mut" id="qeExist" style="margin-top:10px" hidden>الملف الحالي: <a id="qeExistA" target="_blank" rel="noopener">عرض PDF</a><br>التقاط صور جديدة يستبدل الملف الحالي. لتغيير الاسم فقط اضغط حفظ بدون صور.</div>
+        <div class="qe-mut" id="qeExist" style="margin-top:10px" hidden>الملف الحالي: <a id="qeExistA" target="_blank" rel="noopener">عرض PDF</a><br>التقاط صور جديدة أو تحميل PDF يستبدل الملف الحالي. لتغيير الاسم فقط اضغط حفظ بدون صور.</div>
         <button type="button" class="qe-btn qe-pri" id="qeCam">التقاط صورة القيد</button>
-        <button type="button" class="qe-btn qe-sec" id="qeGal">اختيار من المعرض</button>
+        <div class="qe-two">
+          <button type="button" class="qe-btn qe-sec" id="qeGal">من المعرض</button>
+          <button type="button" class="qe-btn qe-sec" id="qePdfB">تحميل ملف PDF</button>
+        </div>
         <input type="file" id="qeFCam" accept="image/*" capture="environment" hidden>
-        <input type="file" id="qeFGal" accept="image/*" multiple hidden>
+        <input type="file" id="qeFGal" accept="image/*,application/pdf,.pdf" multiple hidden>
+        <input type="file" id="qeFPdf" accept="application/pdf,.pdf" hidden>
       </div>
       <div class="qe-pages" id="qePages"></div>
       <button type="button" class="qe-btn qe-ok" id="qeSave">حفظ PDF والانتقال للطالب التالي</button>
@@ -1353,7 +1362,7 @@ start();
   const e_ = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
   const say = m => (window.SCH && SCH.toast ? SCH.toast(m) : alert(m));
-  const st = { tok: '', me: null, view: '', stack: [], reg: '', stu: [], regs: [], edit: null, pages: [], fromPanel: false };
+  const st = { tok: '', me: null, view: '', stack: [], reg: '', stu: [], regs: [], edit: null, pages: [], pdf: null, fromPanel: false };
   try { st.tok = localStorage.getItem('qetok') || ''; } catch (e) {}
   const keep = v => { st.tok = v; try { localStorage.setItem('qetok', v); } catch (e) {} };
 
@@ -1386,7 +1395,7 @@ start();
     g('qe').scrollTop = 0;
   }
   function back() {
-    if (st.view === 'qeVEdit' && st.pages.length && !confirm('لديك صور غير محفوظة. هل تريد الرجوع وتركها؟')) return;
+    if (st.view === 'qeVEdit' && (st.pages.length || st.pdf) && !confirm('لديك صور أو ملف غير محفوظ. هل تريد الرجوع وتركه؟')) return;
     if (st.view === 'qeVEdit') { resetEdit(); refreshStu(); }
     const p = st.stack.pop();
     if (!p) return close();
@@ -1448,7 +1457,7 @@ start();
   g('qeAdd').onclick = () => openEdit(null);
 
   /* ---- إضافة / تعديل ---- */
-  function resetEdit() { st.pages.forEach(p => URL.revokeObjectURL(p.url)); st.pages = []; st.edit = null; g('qePages').innerHTML = ''; g('qeName').value = ''; g('qeDup').hidden = true; }
+  function resetEdit() { st.pages.forEach(p => URL.revokeObjectURL(p.url)); st.pages = []; st.pdf = null; st.edit = null; g('qePages').innerHTML = ''; g('qeName').value = ''; g('qeDup').hidden = true; }
   function openEdit(s, replace) {
     resetEdit(); st.edit = s; g('qeName').value = s ? s.student : '';
     g('qeExist').hidden = !s; if (s) g('qeExistA').href = s.url;
@@ -1462,9 +1471,27 @@ start();
   const needName = () => { if (!g('qeName').value.trim()) { say('اكتب اسم الطالب أولاً'); g('qeName').focus(); return true; } return false; };
   g('qeCam').onclick = () => { if (!needName()) g('qeFCam').click(); };
   g('qeGal').onclick = () => { if (!needName()) g('qeFGal').click(); };
+  g('qePdfB').onclick = () => { if (!needName()) g('qeFPdf').click(); };
+  g('qeFPdf').onchange = e => addFiles(e.target);
   g('qeFCam').onchange = e => addFiles(e.target); g('qeFGal').onchange = e => addFiles(e.target);
+  const isPdf = f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  // ملف PDF جاهز: يُرفع كما هو بدل الصور
+  async function setPdf(f) {
+    if (f.size > 25 * 1024 * 1024) throw new Error('حجم الملف أكبر من 25 ميغابايت');
+    const buf = new Uint8Array(await f.arrayBuffer());
+    if (String.fromCharCode(...buf.slice(0, 4)) !== '%PDF') throw new Error('الملف ليس PDF صالحاً');
+    if (st.pages.length && !confirm('سيُستبدل بالصور الملتقطة ملف PDF. هل تريد المتابعة؟')) return;
+    st.pages.forEach(p => URL.revokeObjectURL(p.url)); st.pages = [];
+    let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+    const n = (bin.match(/\/Type\s*\/Page(?!s)/g) || []).length || 1;
+    st.pdf = { name: f.name, b64: btoa(bin), pages: n, size: f.size };
+  }
   async function addFiles(inp) {
     const fs = [...inp.files]; inp.value = ''; if (!fs.length) return;
+    const pdf = fs.find(isPdf);
+    if (pdf) { await run('جارٍ قراءة الملف…', async () => { await setPdf(pdf); drawPages(); camLabel(); }); return; }
+    if (st.pdf && !confirm('سيُستبدل ملف PDF المحمّل بالصور. هل تريد المتابعة؟')) return;
+    st.pdf = null;
     await run('جارٍ تجهيز الصورة…', async () => {
       for (const f of fs) { const url = URL.createObjectURL(f); const img = new Image(); img.src = url; await img.decode(); const p = { img, url, rot: 0 }; render(p); st.pages.push(p); }
       drawPages(); camLabel();
@@ -1477,10 +1504,17 @@ start();
     p.data = c.toDataURL('image/jpeg', 0.82); p.w = c.width; p.h = c.height;
   }
   function drawPages() {
+    if (st.pdf) {
+      const kb = st.pdf.size / 1024, sz = kb > 1024 ? (kb / 1024).toFixed(1) + ' م.ب' : Math.round(kb) + ' ك.ب';
+      g('qePages').innerHTML = `<div class="qe-pdf"><span class="ic">PDF</span><span class="tx"><b dir="auto">${e_(st.pdf.name)}</b><span>${st.pdf.pages} صفحة · ${sz} · يُحفظ كما هو باسم الطالب</span></span><button type="button" data-a="pdfx">إزالة</button></div>`;
+      return;
+    }
     g('qePages').innerHTML = st.pages.map((p, i) => `<div class="qe-pg"><img src="${p.data}" alt="صفحة ${i + 1}"><div><button type="button" data-a="rot" data-i="${i}" aria-label="تدوير">⟳</button><span>صفحة ${i + 1}</span><button type="button" data-a="del" data-i="${i}" aria-label="حذف">✕</button></div></div>`).join('');
   }
   g('qePages').onclick = e => {
-    const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.dataset.i, p = st.pages[i];
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'pdfx') { st.pdf = null; drawPages(); camLabel(); return; }
+    const i = +b.dataset.i, p = st.pages[i];
     if (b.dataset.a === 'rot') { p.rot = (p.rot + 90) % 360; render(p); } else { URL.revokeObjectURL(p.url); st.pages.splice(i, 1); }
     drawPages(); camLabel();
   };
@@ -1497,15 +1531,16 @@ start();
   }
   g('qeSave').onclick = () => run('جارٍ حفظ الملف…', async () => {
     const name = g('qeName').value.trim(); if (!name) throw new Error('اكتب اسم الطالب');
-    const ed = st.edit; if (!ed && !st.pages.length) throw new Error('التقط صورة القيد أولاً');
+    const ed = st.edit; if (!ed && !st.pages.length && !st.pdf) throw new Error('التقط صورة القيد أو حمّل ملف PDF أولاً');
     const pl = { register: st.reg, student: name, force: false };
-    if (st.pages.length) { busy(true, 'جارٍ إنشاء PDF…'); await loadJsPdf(); pl.pdf = buildPdf(); pl.pages = st.pages.length; }
+    if (st.pdf) { pl.pdf = st.pdf.b64; pl.pages = st.pdf.pages; }
+    else if (st.pages.length) { busy(true, 'جارٍ إنشاء PDF…'); await loadJsPdf(); pl.pdf = buildPdf(); pl.pages = st.pages.length; }
     if (ed && !pl.pdf && name === ed.student) { back(); return; }
     busy(true, 'جارٍ الرفع…'); const fn = ed ? 'updateStudent' : 'saveStudent'; if (ed) pl.fileId = ed.fileId;
     let r = await api(fn, pl);
     if (r && r.duplicate) { busy(false); if (!confirm('يوجد طالب باسم "' + name + '" في هذا القيد.\nهل تريد الحفظ على أي حال؟')) return; busy(true, 'جارٍ الرفع…'); pl.force = true; r = await api(fn, pl); }
     say('تم حفظ: ' + name);
-    if (ed) { st.pages = []; back(); }
+    if (ed) { st.pages = []; st.pdf = null; back(); }
     else { st.stu.push({ seq: r.seq, student: name, url: r.url, fileId: r.fileId, pages: pl.pages, by: st.me ? st.me.name : '', created: 'الآن' }); openEdit(null, true); }
   });
 
