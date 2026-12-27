@@ -951,7 +951,7 @@ start();
     const lists = S.SRCS || [];
     g('hsLists').textContent = S.TOK ? lists.length.toLocaleString('ar-IQ') : '—';
     const tiles = !S.TOK ? '' :
-      lists.map(s => { const [ic, col] = listIcon(s); return `<button type="button" class="tile ${col}" data-src="${e_(s.id)}"><span class="t-ic">${IC[ic]}</span><b>${e_(s.name.replace(/^معلومات\s+/, ''))}</b>${lists.length > 1 ? `<span class="x" data-del="${e_(s.id)}" title="حذف هذه القائمة من التطبيق">✕</span>` : ''}</button>`; }).join('');
+      lists.map(s => { const [ic, col] = listIcon(s); return `<button type="button" class="tile ${col}" data-src="${e_(s.id)}"><span class="t-ic">${IC[ic]}</span><b>${e_(s.name.replace(/^معلومات\s+/, ''))}</b></button>`; }).join('');
     const mods = MODS.map(m => `<button type="button" class="tile ${m.color}" data-go="${m.go}"><span class="t-ic">${IC[m.ic]}</span><b>${e_(m.name)}</b></button>`).join('');
     const add = S.TOK ? `<button type="button" class="tile add" data-go="add-list"><span class="t-ic">${IC.plus}</span><b>إضافة قائمة جديدة</b></button>` : '';
     g('hLists').innerHTML = (S.TOK ? '' : '<p class="count" style="grid-column:1/-1;margin:0">سجّل الدخول لعرض القوائم.</p>') + tiles + mods + add;
@@ -1712,6 +1712,55 @@ start();
   if (/[?&#]entry\b/.test(location.search + location.hash)) setTimeout(() => open(), 0);
 })();
 </script>
+<!-- ================= ثيم موحّد للصفحات الداخلية (عصري فيروزي وذهبي، مثل الرئيسية) =================
+     يغيّر شكل الشاشة فقط: صفحة القوائم، أرشفة القيود، إدخال القيود، النوافذ. لا يمس ورقة الاستمارة المطبوعة (.page). -->
+<style id="themeModern">
+body{background:linear-gradient(180deg,#e9f3f4 0,#f3f6f7 60%);font-family:Tajawal,Cairo,Tahoma,Arial,sans-serif}
+button{border-radius:12px;border-color:#d6e3e4}
+button.pri{background:linear-gradient(150deg,#1b7d90,#0e4c5b);border-color:#0e4c5b;color:#fff}
+input,select{border-radius:12px;border-color:#d6e3e4}
+button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#5cc4c9}
+.bar,.qp-top,.qe-top{background:radial-gradient(130% 160% at 85% 0%,#1f6e86 0%,#134a5e 50%,#0b2c39 100%);color:#fff;box-shadow:0 8px 20px rgba(8,40,50,.18)}
+.bar{padding:14px 16px;border-radius:0 0 22px 22px;position:relative;z-index:1}
+.bar h1,.qp-top b,.qe-top h1{font-weight:800;letter-spacing:0}
+.bar small,.qp-top small,.qe-top small{color:#f1e6cc;opacity:1}
+.bar button,.qp-top button,.qp-top a,.qe-top button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:14px;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.bar button.pri,.bar button.lnk,.qp-top .y{background:linear-gradient(150deg,#f6c25e,#d9a441);color:#10262c;border-color:transparent;font-weight:800}
+.tabs{background:#134a5e}
+.tabs button.on{background:#eef5f6;color:#0e4c5b}
+aside{background:rgba(255,255,255,.9);border-left:1px solid #dde8e9}
+.tools{border-bottom:1px solid #e3eced;background:linear-gradient(180deg,#fff,#f6fafa)}
+.it{margin:6px 10px;border:1px solid #e6eff0;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(10,60,70,.05)}
+.it:hover{background:#f4fafa}
+.it.on{background:linear-gradient(170deg,#fff,#e4f4f4);border-color:#bfe0e2;box-shadow:inset -4px 0 0 #1b7d90,0 6px 16px rgba(10,60,70,.1)}
+.av{background:linear-gradient(150deg,#35c2c0,#0f8a8c);color:#fff;width:42px;height:42px;border-radius:14px;box-shadow:0 4px 10px rgba(15,138,140,.3)}
+.count{color:#4c6166}
+.dlg{border-radius:22px;box-shadow:0 20px 50px rgba(5,30,40,.3)}
+.dlg h3{color:#0e4c5b;font-weight:800}
+.ov{background:rgba(5,25,32,.55)}
+.prog i{background:linear-gradient(90deg,#35c2c0,#0f8a8c)}
+#toast{background:#0e4c5b;border-radius:14px}
+.qp{background:linear-gradient(180deg,#e9f3f4 0,#f3f6f7 60%);font-family:Tajawal,Cairo,Tahoma,sans-serif}
+.qp-top{border-radius:0 0 22px 22px;padding:14px 16px}
+.qp-card,.qp-stat{border:1px solid #fff;border-radius:20px;background:linear-gradient(170deg,#fff,#f4fafa);box-shadow:0 8px 20px rgba(10,60,70,.08)}
+.qp-card h3{color:#10303a;font-weight:800}
+.qp-stat b{color:#0e4c5b;font-weight:800}
+.qp input,.qp select{border-radius:12px;border-color:#d6e3e4}
+.qp-tabs button{border-radius:999px;background:#fff;border:1px solid #d6e3e4}
+.qp-tabs button.on{background:linear-gradient(150deg,#1b7d90,#0e4c5b);border-color:#0e4c5b;color:#fff}
+.qp-bars i{background:linear-gradient(180deg,#35c2c0,#0f8a8c)}
+.qp a.l{color:#0e6b7c}
+.qp .tag{background:#e2f3f3;color:#0e4c5b}
+.qe{background:linear-gradient(180deg,#e9f3f4 0,#f3f6f7 60%)}
+.qe-top{border-radius:0 0 22px 22px;padding:14px}
+.qe-card,.qe-item,.qe-pg,.qe-pdf{border:1px solid #fff;border-radius:18px;box-shadow:0 6px 16px rgba(10,60,70,.07)}
+.qe-pri,.qe-fab{background:linear-gradient(150deg,#1b7d90,#0e4c5b);color:#fff}
+.qe-fab{box-shadow:0 10px 24px rgba(8,58,65,.35)}
+.qe-sec{background:#e2f3f3;color:#0e4c5b}
+.qe-item .n{background:linear-gradient(150deg,#35c2c0,#0f8a8c);color:#fff}
+.qe-item a,.qe-edb{color:#0e6b7c}
+.qe input[type=text],.qe input[type=search],.qe input[type=password]{border-color:#d6e3e4}
+</style>
 <script>
 /* معاينة فقط (preview.html?demo): بيانات تجريبية لعرض شكل الرئيسية بدون دخول. لا توجد في index.html */
 if (/[?&]demo\b/.test(location.search)) {
