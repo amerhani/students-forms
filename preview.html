@@ -827,11 +827,11 @@ start();
 .home{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,#e9f3f4 0,#f5f8f9 45%,#f1f5f6 100%);overflow:auto;display:none;font-family:Tajawal,system-ui,sans-serif;color:#0f2a30;-webkit-overflow-scrolling:touch}
 .home.on{display:block}
 .home button{font-family:inherit;cursor:pointer}
-.h-top{position:relative;overflow:hidden;color:#fff;padding:22px 18px 92px;border-radius:0 0 34px 34px;background:radial-gradient(120% 90% at 85% 0%,#1f6e86 0%,#134a5e 45%,#0b2c39 100%)}
+.h-top{position:relative;overflow:hidden;color:#fff;padding:22px 18px 150px;border-radius:0 0 34px 34px;background:radial-gradient(120% 90% at 85% 0%,#1f6e86 0%,#134a5e 45%,#0b2c39 100%)}
 .h-top::before,.h-top::after{content:"";position:absolute;border-radius:50%;border:1.5px solid rgba(232,190,106,.35);pointer-events:none}
 .h-top::before{width:420px;height:420px;left:-170px;top:-260px}
 .h-top::after{width:300px;height:300px;right:-140px;bottom:-190px;border-color:rgba(232,190,106,.22)}
-.h-sky{position:absolute;left:0;bottom:-2px;width:min(68%,420px);height:auto;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent 100%),linear-gradient(0deg,transparent 0,#000 22%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 70%,transparent 100%),linear-gradient(0deg,transparent 0,#000 22%);mask-composite:intersect;opacity:.95}
+.h-sky{position:absolute;left:0;bottom:40px;width:min(82%,480px);height:auto;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent 100%),linear-gradient(0deg,transparent 0,#000 22%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 70%,transparent 100%),linear-gradient(0deg,transparent 0,#000 22%);mask-composite:intersect;opacity:.95}
 .h-top-in{position:relative;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .h-row{display:flex;align-items:flex-start;gap:12px}
 .h-logo{width:66px;height:66px;border-radius:20px;background:linear-gradient(160deg,#fffaf0,#efe0bd);border:2.5px solid #d9a441;box-shadow:0 8px 20px rgba(0,0,0,.3),inset 0 1px 0 #fff;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
@@ -843,7 +843,7 @@ start();
 .h-out{width:46px;height:46px;min-height:46px;padding:0;border-radius:15px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .h-hi{align-self:flex-start;margin:4px 0 0;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;background:rgba(5,28,36,.45);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:14px;padding:8px 14px}
 .h-hi svg{flex:none}
-.h-stats{max-width:868px;width:calc(100% - 32px);box-sizing:border-box;margin:-62px auto 0;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:24px;padding:16px 6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));box-shadow:0 14px 34px rgba(8,50,60,.16);position:relative}
+.h-stats{max-width:868px;width:calc(100% - 32px);box-sizing:border-box;margin:-64px auto 0;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:24px;padding:16px 6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));box-shadow:0 14px 34px rgba(8,50,60,.16);position:relative}
 .h-stats>div{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .h-stats>div+div{border-right:1px solid #dbe6e7}
 .h-stats b{font-size:28px;font-weight:800;color:#0e4c5b;line-height:1.1}
@@ -1711,6 +1711,16 @@ start();
   // رابط مباشر للموظفين: ?entry أو #entry
   if (/[?&#]entry\b/.test(location.search + location.hash)) setTimeout(() => open(), 0);
 })();
+</script>
+<script>
+/* معاينة فقط (preview.html?demo): بيانات تجريبية لعرض شكل الرئيسية بدون دخول. لا توجد في index.html */
+if (/[?&]demo\b/.test(location.search)) setTimeout(() => {
+  const real = window.SCH || {};
+  window.SCH = Object.assign(Object.create(real), { TOK: 'demo', SRCS: [{ id: 'a', name: 'الطلاب', type: 'students' }, { id: 'b', name: 'الثالث متوسط', type: 'students' }, { id: 'c', name: 'المدرسين', type: 'staff' }, { id: 'd', name: 'الموظفين', type: 'staff' }], cfg: { school: 'متوسطة الباسقات للبنين' } });
+  window.qaydCount = async () => 494;
+  document.getElementById('ovPin').classList.remove('on');
+  window.showHome();
+}, 1500);
 </script>
 </body>
 </html>
