@@ -1717,7 +1717,7 @@ start();
 if (/[?&]demo\b/.test(location.search)) {
   const fake = () => {
     const real = window.SCH || {};
-    if (!real.__demo) window.SCH = Object.assign(Object.create(real), { __demo: true, TOK: 'demo', SRCS: [{ id: 'a', name: 'الطلاب', type: 'students' }, { id: 'b', name: 'الثالث متوسط', type: 'students' }, { id: 'c', name: 'المدرسين', type: 'staff' }, { id: 'd', name: 'الموظفين', type: 'staff' }], cfg: { school: 'متوسطة الباسقات للبنين' } });
+    if (!real.__demo) window.SCH = Object.create(real, Object.getOwnPropertyDescriptors({ __demo: true, TOK: 'demo', SRCS: [{ id: 'a', name: 'الطلاب', type: 'students' }, { id: 'b', name: 'الثالث متوسط', type: 'students' }, { id: 'c', name: 'المدرسين', type: 'staff' }, { id: 'd', name: 'الموظفين', type: 'staff' }], cfg: { school: 'متوسطة الباسقات للبنين' } }));
     window.qaydCount = async () => 494;
     document.getElementById('ovPin').classList.remove('on');
     window.showHome();
