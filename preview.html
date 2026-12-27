@@ -1714,13 +1714,16 @@ start();
 </script>
 <script>
 /* معاينة فقط (preview.html?demo): بيانات تجريبية لعرض شكل الرئيسية بدون دخول. لا توجد في index.html */
-if (/[?&]demo\b/.test(location.search)) setTimeout(() => {
-  const real = window.SCH || {};
-  window.SCH = Object.assign(Object.create(real), { TOK: 'demo', SRCS: [{ id: 'a', name: 'الطلاب', type: 'students' }, { id: 'b', name: 'الثالث متوسط', type: 'students' }, { id: 'c', name: 'المدرسين', type: 'staff' }, { id: 'd', name: 'الموظفين', type: 'staff' }], cfg: { school: 'متوسطة الباسقات للبنين' } });
-  window.qaydCount = async () => 494;
-  document.getElementById('ovPin').classList.remove('on');
-  window.showHome();
-}, 1500);
+if (/[?&]demo\b/.test(location.search)) {
+  const fake = () => {
+    const real = window.SCH || {};
+    if (!real.__demo) window.SCH = Object.assign(Object.create(real), { __demo: true, TOK: 'demo', SRCS: [{ id: 'a', name: 'الطلاب', type: 'students' }, { id: 'b', name: 'الثالث متوسط', type: 'students' }, { id: 'c', name: 'المدرسين', type: 'staff' }, { id: 'd', name: 'الموظفين', type: 'staff' }], cfg: { school: 'متوسطة الباسقات للبنين' } });
+    window.qaydCount = async () => 494;
+    document.getElementById('ovPin').classList.remove('on');
+    window.showHome();
+  };
+  let n = 0; const t = setInterval(() => { fake(); if (++n > 12) clearInterval(t); }, 700);
+}
 </script>
 </body>
 </html>
